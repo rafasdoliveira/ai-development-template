@@ -38,7 +38,7 @@ Esses arquivos pedem confirmação para editar: mostre o diff ao dono.
 
 - `docs/agentes/mapa-do-codigo.md`: a tabela "Código do projeto", uma linha por arquivo ou pasta relevante.
 - `docs/agentes/estado-atual.md`: o que está pela metade, mockado ou diferente do combinado, se houver.
-- Decisões de arquitetura que já existem e não estão escritas (ex.: por que tal banco, por que monorepo): proponha ADRs a partir do 006 com a skill `registrar-decisao`, com situação "proposta", para o dono aceitar.
+- Decisões de arquitetura que já existem e não estão escritas (ex.: por que tal banco, por que monorepo): proponha ADRs a partir do 020 (001 a 019 são do template) com a skill `registrar-decisao`, com situação "proposta", para o dono aceitar.
 
 ## 5. Conferir
 

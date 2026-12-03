@@ -36,6 +36,13 @@ jobs:
       - name: Validar o labels.json
         run: node scripts/labels.mjs validar
 
+      # As três ferramentas de IA tomam a mesma decisão para os exemplos de .agents/permissoes.json
+      - name: Permissões equivalentes
+        run: node scripts/permissoes.mjs
+
+      - name: Referências da documentação
+        run: node scripts/conferir-docs.mjs
+
       - name: Tamanho do AGENTS.md
         # Acima de 48 KB o Codex corre o risco de cortar o fim do arquivo (ADR-002)
         run: |

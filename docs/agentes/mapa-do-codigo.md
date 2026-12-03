@@ -22,6 +22,10 @@ Uma linha por arquivo ou pasta relevante, dizendo o que ele faz em poucas palavr
 | `scripts/labels.mjs`        | Labels automáticas do PR e sincronização do `labels.json`                        |
 | `scripts/issues-das-specs.mjs` | Cria a issue de cada spec aprovada                                            |
 | `scripts/github.mjs`        | Chamadas à API do GitHub pelo `fetch`                                            |
+| `scripts/permissoes.mjs`    | Confere se as três ferramentas de IA decidem igual (`.agents/permissoes.json`)   |
+| `scripts/conferir-docs.mjs` | Confere se todo arquivo citado na documentação existe                            |
+| `scripts/toml.mjs`          | Leitor mínimo de TOML usado pelos scripts                                        |
+| `.agents/permissoes.json`   | Exemplos da decisão esperada nas ferramentas de IA                               |
 | `docs/`                     | Specs, ADRs, postmortems, modelos e estes documentos de apoio                    |
 
 ## Código do projeto

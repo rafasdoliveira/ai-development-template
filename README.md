@@ -55,11 +55,13 @@ Tarefa pequena pula a spec: issue → branch `<N>-<slug>` → código e testes �
 
 ## Decisões do template
 
-Estão em `docs/adr/` (ADR-001 a ADR-005): specs e decisões no repositório, `AGENTS.md` como fonte única, commits sem coautoria de IA, issue criada a partir da spec aprovada e convenções verificadas por scripts sem dependências. Os ADRs do projeto começam no 006.
+Estão em `docs/adr/`, com os números 001 a 019 reservados ao template: specs e decisões no repositório, `AGENTS.md` como fonte única, commits sem coautoria de IA, issue criada a partir da spec aprovada, convenções verificadas por scripts sem dependências e permissões conferidas por exemplos. Os ADRs do projeto começam no 020.
 
 ## Desenvolvendo o template
 
 ```bash
 node --test "scripts/*.test.mjs"
 node scripts/labels.mjs validar
+node scripts/permissoes.mjs
+node scripts/conferir-docs.mjs
 ```

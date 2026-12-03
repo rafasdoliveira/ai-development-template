@@ -126,5 +126,12 @@ prefix_rule(
     match = ["node --test scripts/*.test.mjs"],
 )
 
+prefix_rule(
+    pattern = ["node", ["scripts/permissoes.mjs", "scripts/conferir-docs.mjs"]],
+    decision = "allow",
+    justification = "Verificações do repositório, só leitura.",
+    match = ["node scripts/permissoes.mjs", "node scripts/conferir-docs.mjs"],
+)
+
 # PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça
 # confirmação (decision = "prompt") para os que instalam pacotes, igual ao .claude/settings.json.

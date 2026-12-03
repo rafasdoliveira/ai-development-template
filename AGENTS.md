@@ -42,6 +42,8 @@ modo watch) e como rodar um arquivo só. -->
 | Build                      | `<comando>`                        |
 | Testes dos scripts do repo | `node --test "scripts/*.test.mjs"` |
 | Configurar o clone         | `node scripts/configurar.mjs`      |
+| Conferir permissões        | `node scripts/permissoes.mjs`      |
+| Conferir referências       | `node scripts/conferir-docs.mjs`   |
 
 `node scripts/configurar.mjs` roda uma vez por clone: liga os hooks de `.githooks/` e cria o link `.claude/skills` (ver "Agentes de IA"). Os scripts de `scripts/` são Node puro (22+), sem dependências, para funcionar em qualquer stack.
 
@@ -97,16 +99,17 @@ existem, o que mockar (a fronteira com o mundo externo, não as funções intern
 
 As regras deste arquivo valem para qualquer agente. O `CLAUDE.md` e o `GEMINI.md` só importam este arquivo (`@AGENTS.md`); Codex, Cursor, Copilot e outros leem o `AGENTS.md` direto (ADR-002). Como cada ferramenta é configurada está em `docs/agentes/ferramentas.md`.
 
-- **Permissões:** Claude Code em `.claude/settings.json`; Codex em `.codex/config.toml` e `.codex/rules/default.rules`; Gemini CLI em `.gemini/settings.json`, `.gemini/policies/project.toml` e `.geminiignore`. Ao mudar uma permissão, mude nas três
+- **Permissões:** Claude Code em `.claude/settings.json`; Codex em `.codex/config.toml` e `.codex/rules/default.rules`; Gemini CLI em `.gemini/settings.json`, `.gemini/policies/project.toml` e `.geminiignore`. Ao mudar uma permissão, mude nas três e acrescente um exemplo dela em `.agents/permissoes.json`: o `node scripts/permissoes.mjs` simula as três ferramentas e o CI falha se alguma decidir diferente (ADR-006)
 - **Skills** em `.agents/skills/` (o `.claude/skills` é um link para lá, criado pelo `node scripts/configurar.mjs`; no Windows, ligue o Modo de Desenvolvedor antes). Nas ferramentas sem suporte a skills, leia o `SKILL.md` indicado em "Referências" e siga-o como roteiro
 - **Subagentes** em `.claude/agents/`; nas outras ferramentas, siga o arquivo do agente como checklist
-- **Tamanho:** este arquivo fica abaixo de 48 KB (o Codex lê no máximo 64 KiB com o `project_doc_max_bytes` do `.codex/config.toml` e corta o resto). Inventário, pendências e detalhes de um assunto vão para `docs/agentes/`, com uma linha em "Referências" dizendo quando ler
+- **Tamanho:** este arquivo fica abaixo de 48 KB (o Codex lê no máximo 64 KiB com o `project_doc_max_bytes` do `.codex/config.toml` e corta o resto). Inventário, pendências e detalhes de um assunto vão para `docs/agentes/`, com uma linha em "Referências" dizendo quando ler. Todo caminho citado entre crases (`docs/...`, `scripts/...`) precisa existir: o `node scripts/conferir-docs.mjs` confere no CI
 - **Sem coautoria de IA:** commits, PRs, issues e comentários não levam `Co-Authored-By`, "Generated with ...", "🤖" nem outra marca de agente (ADR-003). O hook `commit-msg` recusa o commit com essas marcas
 
 As três configurações bloqueiam a leitura de `.env` (exceto `.env.example`), chaves privadas e `logs/`; proíbem `git push`, `git push --force`, `git reset --hard` e remoção recursiva; pedem confirmação para `git commit`, para os comandos do `gh` que criam ou alteram algo no GitHub e para a edição de `.github/` e `.githooks/`; e liberam as consultas (`git status`, `git diff`, `git log`, `gh issue list` e `view`, `gh pr list`, `view`, `diff` e `checks`) e os testes dos scripts.
 
 <!-- PREENCHER: ao definir os comandos do projeto, libere nas três ferramentas os de
-verificação (lint, testes, build) e peça confirmação para os que instalam pacotes. -->
+verificação (lint, testes, build) e peça confirmação para os que instalam pacotes, com um
+exemplo de cada em .agents/permissoes.json. Os perfis de perfis/ já trazem isso pronto. -->
 
 ## Specs e decisões
 
@@ -156,7 +159,7 @@ O hook `pre-push` recusa a branch fora do padrão `<N>-<slug>` (aceita também `
 <!-- PREENCHER: os comandos de verificação, na ordem, e as metas de qualidade (cobertura
 mínima, quality gate, alertas que já ocorreram no projeto e devem ser evitados de antemão). -->
 
-Rode lint, checagem de tipos e a suíte de testes inteira (ver "Comandos"), e `node --test "scripts/*.test.mjs"` se mexeu em `scripts/`:
+Rode lint, checagem de tipos e a suíte de testes inteira (ver "Comandos"), e, se mexeu em `scripts/`, nas permissões ou na documentação, `node --test "scripts/*.test.mjs"`, `node scripts/permissoes.mjs` e `node scripts/conferir-docs.mjs`:
 
 - Erros e avisos são corrigidos no mesmo PR; não deixe para depois nem silencie sem justificar
 - Não declare a tarefa concluída com algum deles falhando; falha que já existia antes da sua mudança é relatada, não escondida
