@@ -88,6 +88,13 @@ prefix_rule(
 )
 
 prefix_rule(
+    pattern = ["node", "scripts/aplicar-perfil.mjs"],
+    decision = "prompt",
+    justification = "Altera as permissões, o CI e os hooks: confirme com o usuário.",
+    match = ["node scripts/aplicar-perfil.mjs node"],
+)
+
+prefix_rule(
     pattern = ["gh", ["label", "release", "repo", "workflow"], ["create", "edit", "run", "delete"]],
     decision = "prompt",
     justification = "Cria ou altera algo no GitHub: confirme com o usuário.",
@@ -124,6 +131,20 @@ prefix_rule(
     decision = "allow",
     justification = "Testes dos scripts do repositório.",
     match = ["node --test scripts/*.test.mjs"],
+)
+
+prefix_rule(
+    pattern = ["node", ["scripts/permissoes.mjs", "scripts/conferir-docs.mjs"]],
+    decision = "allow",
+    justification = "Verificações do repositório, só leitura.",
+    match = ["node scripts/permissoes.mjs", "node scripts/conferir-docs.mjs"],
+)
+
+prefix_rule(
+    pattern = ["node", "scripts/versao.mjs", "mostrar"],
+    decision = "allow",
+    justification = "Consulta à versão do projeto.",
+    match = ["node scripts/versao.mjs mostrar"],
 )
 
 # PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça

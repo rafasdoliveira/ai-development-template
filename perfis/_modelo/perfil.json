@@ -1,0 +1,12 @@
+{
+  "descricao": "<stack e ferramentas, numa linha>",
+  "comandos": {
+    "bloquear": ["<comando que publica ou destrói, ex.: cargo publish>"],
+    "perguntar": ["<comando que instala ou remove dependências, ex.: cargo add>"],
+    "liberar": ["<comando de verificação, ex.: cargo test>"]
+  },
+  "arquivosBloqueados": ["<glob de arquivo sensível, ex.: *.db>"],
+  "gitignore": ["<saídas de build e caches>"],
+  "preCommit": ["<linhas de sh rápidas; saia com exit 1 se falhar>"],
+  "dependabot": ["<ecossistema do Dependabot, ex.: cargo>"]
+}

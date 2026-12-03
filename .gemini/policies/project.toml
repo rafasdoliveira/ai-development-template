@@ -67,6 +67,12 @@ decision = "ask_user"
 priority = 500
 
 [[rule]]
+toolName = "run_shell_command"
+commandPrefix = "node scripts/aplicar-perfil.mjs"
+decision = "ask_user"
+priority = 500
+
+[[rule]]
 toolName = ["write_file", "replace"]
 argsPattern = '"[^"]*(\.github|\.githooks|\.codex|\.gemini)/[^"]*"'
 decision = "ask_user"
@@ -78,7 +84,7 @@ priority = 500
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+(status|diff|log|show)|gh\s+(issue|pr)\s+(list|view)|gh\s+pr\s+(diff|checks)|node\s+--test)\b'
+commandRegex = '^(git\s+(status|diff|log|show)|gh\s+(issue|pr)\s+(list|view)|gh\s+pr\s+(diff|checks)|node\s+--test|node\s+scripts/(permissoes|conferir-docs)\.mjs|node\s+scripts/versao\.mjs\s+mostrar)\b'
 decision = "allow"
 priority = 100
 

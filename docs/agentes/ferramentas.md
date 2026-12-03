@@ -28,7 +28,17 @@ As três configurações versionadas são equivalentes. O que elas fazem:
 | `git status`, `diff`, `log`, `show`; `gh issue`/`pr` `list`, `view`, `diff`, `checks` | liberado |
 | `node --test` (testes dos scripts)                                   | liberado               |
 
-Ao mudar uma permissão, mude nas três: `.claude/settings.json`, `.codex/rules/default.rules` (e `.codex/config.toml`, se for leitura de arquivo) e `.gemini/policies/project.toml` (e `.gemini/settings.json` ou `.geminiignore`).
+Ao mudar uma permissão, mude nas três: `.claude/settings.json` (nos dois shells, `Bash(...)` e `PowerShell(...)`), `.codex/rules/default.rules` (e `.codex/config.toml`, se for leitura de arquivo) e `.gemini/policies/project.toml` (e `.gemini/settings.json` ou `.geminiignore`). Depois acrescente um exemplo em `.agents/permissoes.json` e rode `node scripts/permissoes.mjs`.
+
+### Como a conferência funciona
+
+O `scripts/permissoes.mjs` lê os arquivos das três ferramentas e simula a decisão de cada uma para cada exemplo de `.agents/permissoes.json` (ADR-006):
+
+- **Claude Code:** `deny` vence `ask`, que vence `allow`; sem regra, pergunta antes de rodar um comando e lê o arquivo. Os comandos são conferidos em `Bash(...)` e em `PowerShell(...)`.
+- **Codex:** o `pattern` de cada `prefix_rule` comparado palavra a palavra; vale a mais restritiva. Sem regra, a decisão dependeria do modo de aprovação de cada pessoa, então o exemplo exige regra explícita. Arquivos, pelo perfil de `.codex/config.toml`.
+- **Gemini CLI:** `tools.exclude` do `settings.json`, depois a regra de maior prioridade da política; sem regra, pergunta. Arquivos, pela política (`read_file`) e pelo `.geminiignore`.
+
+A simulação cobre o que este repositório usa; se uma ferramenta mudar a forma de decidir, ajuste o script e os testes dele.
 
 Particularidades:
 

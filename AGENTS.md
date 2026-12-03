@@ -31,17 +31,20 @@ O inventário do que existe hoje, arquivo por arquivo, está em `docs/agentes/ma
 <!-- PREENCHER: os comandos do projeto. Diga qual usar para rodar os testes uma única vez (sem
 modo watch) e como rodar um arquivo só. -->
 
-| Para                       | Comando                            |
-| -------------------------- | ---------------------------------- |
-| Instalar dependências      | `<comando>`                        |
-| Rodar localmente           | `<comando>`                        |
-| Testes (execução única)    | `<comando>`                        |
-| Um arquivo de teste        | `<comando> <arquivo>`              |
-| Lint                       | `<comando>`                        |
-| Checagem de tipos          | `<comando>`                        |
-| Build                      | `<comando>`                        |
-| Testes dos scripts do repo | `node --test "scripts/*.test.mjs"` |
-| Configurar o clone         | `node scripts/configurar.mjs`      |
+| Para                       | Comando                                    |
+| -------------------------- | ------------------------------------------ |
+| Instalar dependências      | `<comando>`                                |
+| Rodar localmente           | `<comando>`                                |
+| Testes (execução única)    | `<comando>`                                |
+| Um arquivo de teste        | `<comando> <arquivo>`                      |
+| Lint                       | `<comando>`                                |
+| Checagem de tipos          | `<comando>`                                |
+| Build                      | `<comando>`                                |
+| Testes dos scripts do repo | `node --test "scripts/*.test.mjs"`         |
+| Configurar o clone         | `node scripts/configurar.mjs`              |
+| Conferir permissões        | `node scripts/permissoes.mjs`              |
+| Conferir referências       | `node scripts/conferir-docs.mjs`           |
+| Aplicar um perfil de stack | `node scripts/aplicar-perfil.mjs <perfil>` |
 
 `node scripts/configurar.mjs` roda uma vez por clone: liga os hooks de `.githooks/` e cria o link `.claude/skills` (ver "Agentes de IA"). Os scripts de `scripts/` são Node puro (22+), sem dependências, para funcionar em qualquer stack.
 
@@ -97,16 +100,17 @@ existem, o que mockar (a fronteira com o mundo externo, não as funções intern
 
 As regras deste arquivo valem para qualquer agente. O `CLAUDE.md` e o `GEMINI.md` só importam este arquivo (`@AGENTS.md`); Codex, Cursor, Copilot e outros leem o `AGENTS.md` direto (ADR-002). Como cada ferramenta é configurada está em `docs/agentes/ferramentas.md`.
 
-- **Permissões:** Claude Code em `.claude/settings.json`; Codex em `.codex/config.toml` e `.codex/rules/default.rules`; Gemini CLI em `.gemini/settings.json`, `.gemini/policies/project.toml` e `.geminiignore`. Ao mudar uma permissão, mude nas três
+- **Permissões:** Claude Code em `.claude/settings.json`; Codex em `.codex/config.toml` e `.codex/rules/default.rules`; Gemini CLI em `.gemini/settings.json`, `.gemini/policies/project.toml` e `.geminiignore`. Ao mudar uma permissão, mude nas três e acrescente um exemplo dela em `.agents/permissoes.json`: o `node scripts/permissoes.mjs` simula as três ferramentas e o CI falha se alguma decidir diferente (ADR-006)
 - **Skills** em `.agents/skills/` (o `.claude/skills` é um link para lá, criado pelo `node scripts/configurar.mjs`; no Windows, ligue o Modo de Desenvolvedor antes). Nas ferramentas sem suporte a skills, leia o `SKILL.md` indicado em "Referências" e siga-o como roteiro
 - **Subagentes** em `.claude/agents/`; nas outras ferramentas, siga o arquivo do agente como checklist
-- **Tamanho:** este arquivo fica abaixo de 48 KB (o Codex lê no máximo 64 KiB com o `project_doc_max_bytes` do `.codex/config.toml` e corta o resto). Inventário, pendências e detalhes de um assunto vão para `docs/agentes/`, com uma linha em "Referências" dizendo quando ler
+- **Tamanho:** este arquivo fica abaixo de 48 KB (o Codex lê no máximo 64 KiB com o `project_doc_max_bytes` do `.codex/config.toml` e corta o resto). Inventário, pendências e detalhes de um assunto vão para `docs/agentes/`, com uma linha em "Referências" dizendo quando ler. Todo caminho citado entre crases (`docs/...`, `scripts/...`) precisa existir: o `node scripts/conferir-docs.mjs` confere no CI
 - **Sem coautoria de IA:** commits, PRs, issues e comentários não levam `Co-Authored-By`, "Generated with ...", "🤖" nem outra marca de agente (ADR-003). O hook `commit-msg` recusa o commit com essas marcas
 
 As três configurações bloqueiam a leitura de `.env` (exceto `.env.example`), chaves privadas e `logs/`; proíbem `git push`, `git push --force`, `git reset --hard` e remoção recursiva; pedem confirmação para `git commit`, para os comandos do `gh` que criam ou alteram algo no GitHub e para a edição de `.github/` e `.githooks/`; e liberam as consultas (`git status`, `git diff`, `git log`, `gh issue list` e `view`, `gh pr list`, `view`, `diff` e `checks`) e os testes dos scripts.
 
 <!-- PREENCHER: ao definir os comandos do projeto, libere nas três ferramentas os de
-verificação (lint, testes, build) e peça confirmação para os que instalam pacotes. -->
+verificação (lint, testes, build) e peça confirmação para os que instalam pacotes, com um
+exemplo de cada em .agents/permissoes.json. Os perfis de perfis/ já trazem isso pronto. -->
 
 ## Specs e decisões
 
@@ -156,7 +160,7 @@ O hook `pre-push` recusa a branch fora do padrão `<N>-<slug>` (aceita também `
 <!-- PREENCHER: os comandos de verificação, na ordem, e as metas de qualidade (cobertura
 mínima, quality gate, alertas que já ocorreram no projeto e devem ser evitados de antemão). -->
 
-Rode lint, checagem de tipos e a suíte de testes inteira (ver "Comandos"), e `node --test "scripts/*.test.mjs"` se mexeu em `scripts/`:
+Rode lint, checagem de tipos e a suíte de testes inteira (ver "Comandos"), e, se mexeu em `scripts/`, nas permissões ou na documentação, `node --test "scripts/*.test.mjs"`, `node scripts/permissoes.mjs` e `node scripts/conferir-docs.mjs`:
 
 - Erros e avisos são corrigidos no mesmo PR; não deixe para depois nem silencie sem justificar
 - Não declare a tarefa concluída com algum deles falhando; falha que já existia antes da sua mudança é relatada, não escondida
@@ -186,10 +190,16 @@ gh pr create --base develop --title "<tipo>(#<N>): <resumo>" --body-file <arquiv
 
 ### 7. Versões e releases
 
-<!-- PREENCHER: onde mora a versão (package.json, pyproject.toml, arquivo VERSION), quando
-ela sobe e como a release é publicada. O template já aceita o PR de release
-"chore(release): vX.Y.Z" da develop para a main, e o .github/release.yml agrupa as notas do
-GitHub Release pelas labels de tipo. -->
+A `main` só recebe o que vai para produção, e cada ida vira uma versão (ADR-008):
+
+- A versão segue o SemVer (`X.Y.Z`) e mora num arquivo do projeto: `VERSION`, `package.json`, `pyproject.toml`, `pom.xml`, Gradle, `Cargo.toml` ou `.csproj`/`Directory.Build.props`. O `node scripts/versao.mjs mostrar` diz qual arquivo vale; com mais de um e versões diferentes, o arquivo certo é apontado em `.github/versao.json` (`{ "arquivo": "<caminho>" }`)
+- Antes da produção, a versão fica na faixa `0.x`: `feat` ou quebra sobe o minor, só `fix` sobe o patch. A `1.0.0` fica para a primeira ida a produção
+- A versão sobe na `develop`, no PR de alguma issue ou num PR próprio de `chore`, antes do release
+- Release: PR da `develop` para a `main` com o título `chore(release): vX.Y.Z`, sem issue, mergeado com merge commit (nunca squash). O `convencoes-pr.yml` recusa a versão que já tem tag, que é menor que a última ou que difere do título
+- Com o CI verde na `main`, o `release.yml` cria a tag `vX.Y.Z` e o GitHub Release, com as notas geradas pelos PRs e agrupadas pelas labels de tipo (`.github/release.yml`). Não crie tag nem release à mão
+- Hotfix: branch `hotfix/<slug>` saída da `main`, com a versão de patch, PR para a `main` e depois para a `develop`
+
+<!-- PREENCHER: o que acontece depois do release (deploy, imagem, publicação), se houver. -->
 
 ## Referências
 
@@ -201,6 +211,7 @@ Leia a referência antes de mexer no assunto dela. Elas fazem parte das regras d
 | `docs/agentes/mapa-do-codigo.md`                              | Para achar onde cada coisa mora; atualize ao criar, mover ou remover arquivos                    |
 | `docs/agentes/ferramentas.md`                                 | Ao configurar uma ferramenta de IA ou mudar uma permissão                                        |
 | `.agents/skills/iniciar-projeto/SKILL.md`                     | Skill: preencher os trechos PREENCHER deste arquivo a partir do código                           |
+| `perfis/README.md`                                            | Ao adotar uma stack ou criar um perfil para ela (permissões, CI, hooks prontos)                   |
 | `.agents/skills/implementar-mudanca/SKILL.md`                 | Skill: qualquer alteração de código (fluxo do começo ao fim)                                     |
 | `.agents/skills/escrever-spec/SKILL.md`                       | Skill: escrever uma spec a partir de um pedido ou de uma especificação                           |
 | `.agents/skills/revisar-spec/SKILL.md`                        | Skill: revisar uma spec antes da aprovação                                                       |
