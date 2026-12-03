@@ -299,7 +299,9 @@
       "Bash(node scripts/permissoes.mjs)",
       "Bash(node scripts/conferir-docs.mjs)",
       "PowerShell(node scripts/permissoes.mjs)",
-      "PowerShell(node scripts/conferir-docs.mjs)"
+      "PowerShell(node scripts/conferir-docs.mjs)",
+      "Bash(node scripts/versao.mjs mostrar)",
+      "PowerShell(node scripts/versao.mjs mostrar)"
     ]
   }
 }

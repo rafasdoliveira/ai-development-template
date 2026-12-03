@@ -39,7 +39,8 @@
       "gh pr checks 3",
       "node --test scripts/*.test.mjs",
       "node scripts/permissoes.mjs",
-      "node scripts/conferir-docs.mjs"
+      "node scripts/conferir-docs.mjs",
+      "node scripts/versao.mjs mostrar"
     ]
   },
   "arquivos": {

@@ -21,7 +21,7 @@ Para cada seção com `PREENCHER`, escreva o que o código mostra e apague o com
 - **Visão geral, Stack, Estrutura:** fatos verificáveis (versões dos manifestos, pastas que existem, regras de importação que o código respeita).
 - **Comandos:** só comandos que existem (scripts do manifesto, Makefile, tarefas). Rode os de verificação uma vez para confirmar que funcionam; o de testes precisa terminar sozinho (sem modo watch).
 - **Convenções, Testes, Dados sensíveis:** regras que o código já segue, em frases verificáveis. Se dois padrões convivem, pergunte ao dono qual vale e registre o outro em `docs/agentes/estado-atual.md`.
-- **Verificação (passo 4) e Versões (passo 7):** os comandos na ordem e onde mora a versão.
+- **Verificação (passo 4) e Versões (passo 7):** os comandos na ordem e o que acontece depois do release. Se a versão do projeto mora num manifesto (`package.json`, `pyproject.toml`, `pom.xml`...), apague o `VERSION` do template; senão, ajuste o valor dele. Confira com `node scripts/versao.mjs mostrar`.
 
 Mantenha o tom e o formato do resto do arquivo: listas curtas, regras concretas, sem repetir o que já está escrito. O arquivo precisa ficar abaixo de 48 KB; detalhe longo vai para `docs/agentes/<assunto>.md`, com uma linha na tabela "Referências".
 

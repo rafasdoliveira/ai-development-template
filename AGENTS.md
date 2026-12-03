@@ -190,10 +190,16 @@ gh pr create --base develop --title "<tipo>(#<N>): <resumo>" --body-file <arquiv
 
 ### 7. Versões e releases
 
-<!-- PREENCHER: onde mora a versão (package.json, pyproject.toml, arquivo VERSION), quando
-ela sobe e como a release é publicada. O template já aceita o PR de release
-"chore(release): vX.Y.Z" da develop para a main, e o .github/release.yml agrupa as notas do
-GitHub Release pelas labels de tipo. -->
+A `main` só recebe o que vai para produção, e cada ida vira uma versão (ADR-008):
+
+- A versão segue o SemVer (`X.Y.Z`) e mora num arquivo do projeto: `VERSION`, `package.json`, `pyproject.toml`, `pom.xml`, Gradle, `Cargo.toml` ou `.csproj`/`Directory.Build.props`. O `node scripts/versao.mjs mostrar` diz qual arquivo vale; com mais de um e versões diferentes, o arquivo certo é apontado em `.github/versao.json` (`{ "arquivo": "<caminho>" }`)
+- Antes da produção, a versão fica na faixa `0.x`: `feat` ou quebra sobe o minor, só `fix` sobe o patch. A `1.0.0` fica para a primeira ida a produção
+- A versão sobe na `develop`, no PR de alguma issue ou num PR próprio de `chore`, antes do release
+- Release: PR da `develop` para a `main` com o título `chore(release): vX.Y.Z`, sem issue, mergeado com merge commit (nunca squash). O `convencoes-pr.yml` recusa a versão que já tem tag, que é menor que a última ou que difere do título
+- Com o CI verde na `main`, o `release.yml` cria a tag `vX.Y.Z` e o GitHub Release, com as notas geradas pelos PRs e agrupadas pelas labels de tipo (`.github/release.yml`). Não crie tag nem release à mão
+- Hotfix: branch `hotfix/<slug>` saída da `main`, com a versão de patch, PR para a `main` e depois para a `develop`
+
+<!-- PREENCHER: o que acontece depois do release (deploy, imagem, publicação), se houver. -->
 
 ## Referências
 

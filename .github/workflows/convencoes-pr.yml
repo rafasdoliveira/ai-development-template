@@ -49,6 +49,16 @@ jobs:
           ORIGEM: ${{ github.head_ref }}
         run: node scripts/convencoes-git.mjs destino "$BASE" "$ORIGEM"
 
+      # O que entra na main vira release (ADR-008): a versão ainda não pode ter tag nem ser menor
+      # que a última, para a falha aparecer antes do merge, e não na publicação
+      - name: Versão da release
+        if: github.base_ref == 'main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TITULO: ${{ github.event.pull_request.title }}
+        run: node scripts/versao.mjs conferir "$TITULO"
+
       # PR da spec (branch spec/NNN-<slug>, título docs(spec-NNN): ...) só mexe em docs/ (ADR-004).
       # O checkout do PR é o merge com a base: a diferença para o primeiro pai é o que o PR mudou
       - name: PR da spec

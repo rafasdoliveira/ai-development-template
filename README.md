@@ -12,7 +12,7 @@ Base para projetos desenvolvidos com agentes de IA (Claude Code, Codex, Gemini C
 | Subagentes                         | `.claude/agents/`                                               | `revisor-codigo` e `escritor-testes` (checklists nas outras ferramentas)                  |
 | Specs, ADRs e postmortems          | `docs/`                                                         | O que fazer (critérios `CA-N`), por que é assim e o que falhou, versionados com o código |
 | Hooks do git                       | `.githooks/`                                                    | Mensagem de commit, segredos no stage e nome da branch                                    |
-| Workflows                          | `.github/workflows/`                                            | CI dos scripts, convenções do PR, labels automáticas, issue a partir da spec aprovada     |
+| Workflows                          | `.github/workflows/`                                            | CI dos scripts, convenções do PR, labels automáticas, issue a partir da spec aprovada, release com tag e notas |
 | Modelos de issue e PR, labels      | `.github/`                                                      | Issues e PRs no mesmo formato, labels versionadas em `labels.json`                        |
 | Perfis por stack                   | `perfis/`                                                       | Permissões, CI, hooks e Dependabot prontos para Node, Python e Java; modelo para outras   |
 
@@ -52,6 +52,7 @@ Tarefa pequena pula a spec: issue → branch `<N>-<slug>` → código e testes �
 | Commit       | `<tipo>(#<N>): <descrição>`, Conventional Commits, sem coautoria de IA | hook `commit-msg`              |
 | Título do PR | `<tipo>(#<N>): <resumo>`                                    | `convencoes-pr.yml`                   |
 | Destino      | PR para a `develop`; para a `main` só da `develop` ou de `hotfix/*` | `convencoes-pr.yml`           |
+| Versão       | SemVer no arquivo do projeto; release pelo PR `chore(release): vX.Y.Z` para a `main` | `convencoes-pr.yml`, `release.yml` |
 | Segredos     | nada de `.env`, chaves ou tokens no commit                  | hook `pre-commit`                     |
 
 ## Decisões do template

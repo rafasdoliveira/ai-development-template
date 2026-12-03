@@ -140,5 +140,12 @@ prefix_rule(
     match = ["node scripts/permissoes.mjs", "node scripts/conferir-docs.mjs"],
 )
 
+prefix_rule(
+    pattern = ["node", "scripts/versao.mjs", "mostrar"],
+    decision = "allow",
+    justification = "Consulta à versão do projeto.",
+    match = ["node scripts/versao.mjs mostrar"],
+)
+
 # PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça
 # confirmação (decision = "prompt") para os que instalam pacotes, igual ao .claude/settings.json.

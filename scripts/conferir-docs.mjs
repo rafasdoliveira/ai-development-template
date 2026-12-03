@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 // manda ler um arquivo apagado faz o agente seguir uma regra que não existe mais.
 export const DOCUMENTOS = ['AGENTS.md', 'README.md', 'docs', '.agents/skills', '.claude/agents', 'perfis']
 const IGNORAR_PASTAS = new Set(['node_modules', '.git'])
+// Arquivos que a documentação cita, mas que só existem quando alguém precisa deles
+export const ARQUIVOS_OPCIONAIS = new Set(['.github/versao.json'])
 
 // Nos documentos, um caminho entre crases é relativo à raiz; um link markdown, ao arquivo
 const CAMINHO_ENTRE_CRASES = /`([^`\s]+)`/g
@@ -49,6 +51,7 @@ export function referenciasQuebradas(raiz, documento, entradasDaRaiz) {
 
   for (const [, citado] of texto.matchAll(CAMINHO_ENTRE_CRASES)) {
     const caminho = citado.replace(/[.,:;]$/, '').replace(/#.*$/, '')
+    if (ARQUIVOS_OPCIONAIS.has(caminho)) continue
     if (ehCaminhoDoRepositorio(caminho, entradasDaRaiz) && !existsSync(path.join(raiz, caminho))) {
       quebradas.push(caminho)
     }
