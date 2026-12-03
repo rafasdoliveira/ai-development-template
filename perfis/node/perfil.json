@@ -1,0 +1,50 @@
+{
+  "descricao": "Node.js e TypeScript com npm, pnpm ou yarn",
+  "comandos": {
+    "bloquear": ["npm publish", "npm unpublish", "pnpm publish", "yarn publish", "yarn npm publish"],
+    "perguntar": [
+      "npm install",
+      "npm i",
+      "npm ci",
+      "npm uninstall",
+      "npm update",
+      "pnpm install",
+      "pnpm i",
+      "pnpm add",
+      "pnpm remove",
+      "pnpm update",
+      "yarn install",
+      "yarn add",
+      "yarn remove",
+      "yarn up"
+    ],
+    "liberar": [
+      "npm test",
+      "npm run test",
+      "npm run lint",
+      "npm run typecheck",
+      "npm run type-check",
+      "npm run build",
+      "npm run format",
+      "pnpm test",
+      "pnpm lint",
+      "pnpm typecheck",
+      "pnpm build",
+      "pnpm format",
+      "yarn test",
+      "yarn lint",
+      "yarn typecheck",
+      "yarn build",
+      "npx tsc --noEmit"
+    ]
+  },
+  "arquivosBloqueados": [".npmrc"],
+  "gitignore": ["node_modules/", "dist/", "build/", "coverage/", ".turbo/", ".next/", "*.tsbuildinfo"],
+  "preCommit": [
+    "# Formatação e lint só dos arquivos do stage, se o projeto usa lint-staged",
+    "if [ -x node_modules/.bin/lint-staged ]; then",
+    "  npx --no -- lint-staged || exit 1",
+    "fi"
+  ],
+  "dependabot": ["npm"]
+}

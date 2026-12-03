@@ -14,3 +14,4 @@ Os ADRs 001 a 019 são reservados ao template e valem para todo projeto criado a
 | [004](ADR-004-issue-criada-a-partir-da-spec-aprovada.md)                 | Criar a issue da implementação a partir da spec aprovada                 | aceita   |
 | [005](ADR-005-convencoes-verificadas-por-scripts-node-sem-dependencias.md) | Verificar as convenções com scripts Node sem dependências e hooks do git | aceita   |
 | [006](ADR-006-permissoes-conferidas-por-exemplos.md)                     | Conferir a equivalência das permissões por exemplos simulados nas três ferramentas | aceita   |
+| [007](ADR-007-perfis-por-stack-como-dados.md)                            | Descrever cada stack como dados e gerar as regras de cada ferramenta por script | aceita   |

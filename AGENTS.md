@@ -31,19 +31,20 @@ O inventário do que existe hoje, arquivo por arquivo, está em `docs/agentes/ma
 <!-- PREENCHER: os comandos do projeto. Diga qual usar para rodar os testes uma única vez (sem
 modo watch) e como rodar um arquivo só. -->
 
-| Para                       | Comando                            |
-| -------------------------- | ---------------------------------- |
-| Instalar dependências      | `<comando>`                        |
-| Rodar localmente           | `<comando>`                        |
-| Testes (execução única)    | `<comando>`                        |
-| Um arquivo de teste        | `<comando> <arquivo>`              |
-| Lint                       | `<comando>`                        |
-| Checagem de tipos          | `<comando>`                        |
-| Build                      | `<comando>`                        |
-| Testes dos scripts do repo | `node --test "scripts/*.test.mjs"` |
-| Configurar o clone         | `node scripts/configurar.mjs`      |
-| Conferir permissões        | `node scripts/permissoes.mjs`      |
-| Conferir referências       | `node scripts/conferir-docs.mjs`   |
+| Para                       | Comando                                    |
+| -------------------------- | ------------------------------------------ |
+| Instalar dependências      | `<comando>`                                |
+| Rodar localmente           | `<comando>`                                |
+| Testes (execução única)    | `<comando>`                                |
+| Um arquivo de teste        | `<comando> <arquivo>`                      |
+| Lint                       | `<comando>`                                |
+| Checagem de tipos          | `<comando>`                                |
+| Build                      | `<comando>`                                |
+| Testes dos scripts do repo | `node --test "scripts/*.test.mjs"`         |
+| Configurar o clone         | `node scripts/configurar.mjs`              |
+| Conferir permissões        | `node scripts/permissoes.mjs`              |
+| Conferir referências       | `node scripts/conferir-docs.mjs`           |
+| Aplicar um perfil de stack | `node scripts/aplicar-perfil.mjs <perfil>` |
 
 `node scripts/configurar.mjs` roda uma vez por clone: liga os hooks de `.githooks/` e cria o link `.claude/skills` (ver "Agentes de IA"). Os scripts de `scripts/` são Node puro (22+), sem dependências, para funcionar em qualquer stack.
 
@@ -204,6 +205,7 @@ Leia a referência antes de mexer no assunto dela. Elas fazem parte das regras d
 | `docs/agentes/mapa-do-codigo.md`                              | Para achar onde cada coisa mora; atualize ao criar, mover ou remover arquivos                    |
 | `docs/agentes/ferramentas.md`                                 | Ao configurar uma ferramenta de IA ou mudar uma permissão                                        |
 | `.agents/skills/iniciar-projeto/SKILL.md`                     | Skill: preencher os trechos PREENCHER deste arquivo a partir do código                           |
+| `perfis/README.md`                                            | Ao adotar uma stack ou criar um perfil para ela (permissões, CI, hooks prontos)                   |
 | `.agents/skills/implementar-mudanca/SKILL.md`                 | Skill: qualquer alteração de código (fluxo do começo ao fim)                                     |
 | `.agents/skills/escrever-spec/SKILL.md`                       | Skill: escrever uma spec a partir de um pedido ou de uma especificação                           |
 | `.agents/skills/revisar-spec/SKILL.md`                        | Skill: revisar uma spec antes da aprovação                                                       |

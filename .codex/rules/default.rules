@@ -88,6 +88,13 @@ prefix_rule(
 )
 
 prefix_rule(
+    pattern = ["node", "scripts/aplicar-perfil.mjs"],
+    decision = "prompt",
+    justification = "Altera as permissões, o CI e os hooks: confirme com o usuário.",
+    match = ["node scripts/aplicar-perfil.mjs node"],
+)
+
+prefix_rule(
     pattern = ["gh", ["label", "release", "repo", "workflow"], ["create", "edit", "run", "delete"]],
     decision = "prompt",
     justification = "Cria ou altera algo no GitHub: confirme com o usuário.",

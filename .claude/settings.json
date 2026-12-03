@@ -253,7 +253,9 @@
       "Edit(./.githooks/**)",
       "Edit(./.claude/settings.json)",
       "Edit(./.codex/**)",
-      "Edit(./.gemini/**)"
+      "Edit(./.gemini/**)",
+      "Bash(node scripts/aplicar-perfil.mjs *)",
+      "PowerShell(node scripts/aplicar-perfil.mjs *)"
     ],
     "allow": [
       "Bash(git status)",

@@ -25,6 +25,8 @@ Uma linha por arquivo ou pasta relevante, dizendo o que ele faz em poucas palavr
 | `scripts/permissoes.mjs`    | Confere se as três ferramentas de IA decidem igual (`.agents/permissoes.json`)   |
 | `scripts/conferir-docs.mjs` | Confere se todo arquivo citado na documentação existe                            |
 | `scripts/toml.mjs`          | Leitor mínimo de TOML usado pelos scripts                                        |
+| `scripts/aplicar-perfil.mjs`| Aplica um perfil de `perfis/` às ferramentas de IA, hooks, Dependabot e CI       |
+| `perfis/`                   | Perfis por stack (`node`, `python`, `java`) e o modelo para criar outros         |
 | `.agents/permissoes.json`   | Exemplos da decisão esperada nas ferramentas de IA                               |
 | `docs/`                     | Specs, ADRs, postmortems, modelos e estes documentos de apoio                    |
 

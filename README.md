@@ -14,6 +14,7 @@ Base para projetos desenvolvidos com agentes de IA (Claude Code, Codex, Gemini C
 | Hooks do git                       | `.githooks/`                                                    | Mensagem de commit, segredos no stage e nome da branch                                    |
 | Workflows                          | `.github/workflows/`                                            | CI dos scripts, convenções do PR, labels automáticas, issue a partir da spec aprovada     |
 | Modelos de issue e PR, labels      | `.github/`                                                      | Issues e PRs no mesmo formato, labels versionadas em `labels.json`                        |
+| Perfis por stack                   | `perfis/`                                                       | Permissões, CI, hooks e Dependabot prontos para Node, Python e Java; modelo para outras   |
 
 Os scripts de `scripts/` são Node puro (22+), sem dependências, com testes em `node:test`: funcionam em projeto Node, Python, Java, .NET ou qualquer outro (ADR-005).
 
@@ -26,7 +27,7 @@ Os scripts de `scripts/` são Node puro (22+), sem dependências, com testes em 
    node scripts/configurar.mjs
    ```
 
-3. **Adapte ao projeto:** peça ao seu agente para rodar a skill `iniciar-projeto`. Ela preenche os trechos marcados com `PREENCHER` (visão geral, stack, estrutura, comandos, convenções, permissões dos comandos do projeto, CI) lendo o código, ou perguntando quando o repositório está vazio. Para conferir o que falta: `git grep -n PREENCHER`.
+3. **Adapte ao projeto:** se houver um perfil para a stack, aplique-o (`node scripts/aplicar-perfil.mjs --listar`; ver `perfis/README.md`). Depois peça ao seu agente para rodar a skill `iniciar-projeto`, que também aplica o perfil se você não o fez. Ela preenche os trechos marcados com `PREENCHER` (visão geral, stack, estrutura, comandos, convenções, permissões dos comandos do projeto, CI) lendo o código, ou perguntando quando o repositório está vazio. Para conferir o que falta: `git grep -n PREENCHER`.
 4. **No GitHub:**
    - crie a branch `develop` e deixe-a como padrão (`gh repo edit --default-branch develop`);
    - rode uma vez o workflow "Sincronizar labels" (Actions → Sincronizar labels → Run workflow);

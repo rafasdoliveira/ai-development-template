@@ -1,0 +1,19 @@
+  projeto-java:
+    name: Testes e build (Java)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      # O Dependabot (github-actions) mantém a versão das actions em dia
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Com Gradle: cache gradle e ./gradlew build
+      - name: Testes e build
+        run: |
+          if [ -x ./mvnw ]; then ./mvnw -B verify; else mvn -B verify; fi

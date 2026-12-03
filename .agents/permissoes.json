@@ -23,7 +23,8 @@
       "gh pr merge 3",
       "gh label create agent",
       "gh release create v1.0.0",
-      "gh workflow run ci.yml"
+      "gh workflow run ci.yml",
+      "node scripts/aplicar-perfil.mjs node"
     ],
     "liberar": [
       "git status",
