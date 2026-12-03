@@ -1,0 +1,51 @@
+{
+  "description": "Java or Kotlin with Maven or Gradle",
+  "commands": {
+    "block": [
+      "mvn deploy",
+      "./mvnw deploy",
+      "mvn release:perform",
+      "./mvnw release:perform",
+      "./gradlew publish",
+      "gradle publish"
+    ],
+    "ask": [
+      "mvn dependency:purge-local-repository",
+      "./mvnw dependency:purge-local-repository"
+    ],
+    "allow": [
+      "mvn test",
+      "mvn verify",
+      "mvn -B verify",
+      "mvn compile",
+      "./mvnw test",
+      "./mvnw verify",
+      "./mvnw -B verify",
+      "./mvnw compile",
+      "./gradlew test",
+      "./gradlew check",
+      "./gradlew build",
+      "gradle test",
+      "gradle build"
+    ]
+  },
+  "blockedFiles": [
+    "*.jks",
+    "*.keystore",
+    "*.p12"
+  ],
+  "gitignore": [
+    "target/",
+    "build/",
+    ".gradle/",
+    "*.class",
+    "*.jar",
+    "!gradle/wrapper/gradle-wrapper.jar",
+    "!.mvn/wrapper/maven-wrapper.jar",
+    ".idea/",
+    "*.iml"
+  ],
+  "dependabot": [
+    "maven"
+  ]
+}

@@ -1,18 +1,19 @@
-# Decisões de arquitetura (ADRs)
+# Architecture decisions (ADRs)
 
-Cada arquivo registra uma decisão: o contexto que a forçou, o que foi decidido, as alternativas recusadas e o custo. O motivo de usar ADRs está no [ADR-001](ADR-001-registrar-specs-decisoes-e-postmortems-no-repositorio.md).
+Each file records a decision: the context that forced it, what was decided, the rejected alternatives and the cost. The reason for using ADRs is in [ADR-001](ADR-001-keep-specs-decisions-and-postmortems-in-the-repository.md).
 
-Para criar um: use a skill `registrar-decisao`, ou copie `docs/modelos/adr.md` para `docs/adr/ADR-NNN-<slug>.md` com o próximo número livre e acrescente a linha na tabela abaixo. ADR aceito não é reescrito; se a decisão mudar, crie outro e marque o antigo como "substituída por ADR-NNN".
+To create one: use the `record-decision` skill, or copy `docs/templates/adr.md` to `docs/adr/ADR-NNN-<slug>.md` with the next free number and add the row to the table below. An accepted ADR is not rewritten; if the decision changes, create another one and mark the old one "superseded by ADR-NNN".
 
-Os ADRs 001 a 019 são reservados ao template e valem para todo projeto criado a partir dele; os do projeto começam no 020. Assim, um ADR novo do template pode chegar a um projeto que já existe sem colidir com os dele.
+ADRs 001 to 019 are reserved for the template and apply to every project created from it; the project's own ADRs start at 020. This way a new template ADR can reach an existing project without colliding with its own.
 
-| ADR                                                                      | Decisão                                                                  | Situação |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | -------- |
-| [001](ADR-001-registrar-specs-decisoes-e-postmortems-no-repositorio.md)  | Registrar specs, decisões e postmortems no repositório                   | aceita   |
-| [002](ADR-002-agents-md-como-fonte-unica-do-contexto-de-ia.md)           | Manter o `AGENTS.md` como fonte única do contexto dos agentes de IA      | aceita   |
-| [003](ADR-003-commits-sem-coautoria-de-ia.md)                            | Não marcar coautoria de IA em commits, PRs e issues                      | aceita   |
-| [004](ADR-004-issue-criada-a-partir-da-spec-aprovada.md)                 | Criar a issue da implementação a partir da spec aprovada                 | aceita   |
-| [005](ADR-005-convencoes-verificadas-por-scripts-node-sem-dependencias.md) | Verificar as convenções com scripts Node sem dependências e hooks do git | aceita   |
-| [006](ADR-006-permissoes-conferidas-por-exemplos.md)                     | Conferir a equivalência das permissões por exemplos simulados nas três ferramentas | aceita   |
-| [007](ADR-007-perfis-por-stack-como-dados.md)                            | Descrever cada stack como dados e gerar as regras de cada ferramenta por script | aceita   |
-| [008](ADR-008-versao-no-projeto-e-release-pela-main.md)                  | Ler a versão do arquivo do projeto e publicar o release quando o CI da main passa | aceita   |
+| ADR                                                                        | Decision                                                                            | Status   |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
+| [001](ADR-001-keep-specs-decisions-and-postmortems-in-the-repository.md)   | Keep specs, decisions and postmortems in the repository                             | accepted |
+| [002](ADR-002-agents-md-as-the-single-source-of-ai-context.md)             | Keep `AGENTS.md` as the single source of the AI agents' context                     | accepted |
+| [003](ADR-003-no-ai-co-authorship.md)                                      | Do not mark AI co-authorship in commits, PRs and issues                             | accepted |
+| [004](ADR-004-create-the-issue-from-the-approved-spec.md)                  | Create the implementation issue from the approved spec                              | accepted |
+| [005](ADR-005-enforce-conventions-with-dependency-free-node-scripts.md)    | Enforce the conventions with dependency-free Node scripts and git hooks             | accepted |
+| [006](ADR-006-check-permission-parity-with-examples.md)                    | Check permission parity with examples simulated in the three tools                  | accepted |
+| [007](ADR-007-stack-profiles-as-data.md)                                   | Describe each stack as data and generate each tool's rules with a script            | accepted |
+| [008](ADR-008-version-in-the-project-and-release-from-main.md)             | Read the version from the project file and publish the release when CI on main passes | accepted |
+| [009](ADR-009-english-as-the-template-language.md)                         | Write the template in English                                                       | accepted |

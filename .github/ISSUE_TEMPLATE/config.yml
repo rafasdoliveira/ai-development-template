@@ -1,3 +1,3 @@
-# Toda issue sai de um dos modelos desta pasta (padrão em "Fluxo de trabalho" do AGENTS.md).
-# Agentes de IA criam a issue pelo gh com as mesmas seções no corpo (--body-file).
+# Every issue comes from one of the templates in this folder (convention in "Workflow" in AGENTS.md).
+# AI agents create the issue with gh, with the same sections in the body (--body-file).
 blank_issues_enabled: false

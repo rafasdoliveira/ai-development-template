@@ -1,0 +1,12 @@
+{
+  "description": "<stack and tools, in one line>",
+  "commands": {
+    "block": ["<command that publishes or destroys, e.g. cargo publish>"],
+    "ask": ["<command that installs or removes dependencies, e.g. cargo add>"],
+    "allow": ["<check command, e.g. cargo test>"]
+  },
+  "blockedFiles": ["<glob of a sensitive file, e.g. *.db>"],
+  "gitignore": ["<build outputs and caches>"],
+  "preCommit": ["<fast sh lines; exit 1 on failure>"],
+  "dependabot": ["<Dependabot ecosystem, e.g. cargo>"]
+}

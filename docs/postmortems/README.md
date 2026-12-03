@@ -1,6 +1,6 @@
 # Postmortems
 
-O que falhou, a causa e onde corrigir. Modelo em [`docs/modelos/postmortem.md`](../modelos/postmortem.md); quando escrever, em [`docs/README.md`](../README.md).
+What failed, the cause and where to fix it. Template in [`docs/templates/postmortem.md`](../templates/postmortem.md); when to write one, in [`docs/README.md`](../README.md).
 
-| PM  | O que falhou | Situação |
-| --- | ------------ | -------- |
+| PM  | What failed | Status |
+| --- | ----------- | ------ |

@@ -1,0 +1,70 @@
+# Checks the PR title, the branch name, the target and the spec PR. Separate from CI so it also
+# runs when only the title or the base changes. Rules in scripts/git-conventions.mjs; the
+# convention, in "Workflow" in AGENTS.md.
+name: PR conventions
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-conventions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    name: Title, branch and target
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          # The PR merge commit and its parent, the tip of the base, for the PR file list
+          fetch-depth: 2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Values go through environment variables, never interpolated into the script (the title
+      # is typed by whoever opens the PR)
+      - name: PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          SOURCE: ${{ github.head_ref }}
+        run: node scripts/git-conventions.mjs title "$TITLE" "$SOURCE"
+
+      - name: Branch name
+        env:
+          SOURCE: ${{ github.head_ref }}
+        run: node scripts/git-conventions.mjs branch "$SOURCE"
+
+      - name: Target branch
+        env:
+          BASE: ${{ github.base_ref }}
+          SOURCE: ${{ github.head_ref }}
+        run: node scripts/git-conventions.mjs target "$BASE" "$SOURCE"
+
+      # What reaches main becomes a release (ADR-008): the version cannot have a tag yet nor be
+      # lower than the latest, so the failure shows up before the merge, not at publishing
+      - name: Release version
+        if: github.base_ref == 'main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/version.mjs check "$TITLE"
+
+      # A spec PR (branch spec/NNN-<slug>, title docs(spec-NNN): ...) only touches docs/ (ADR-004).
+      # The PR checkout is the merge with the base: the diff to the first parent is what the PR changed
+      - name: Spec PR
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          SOURCE: ${{ github.head_ref }}
+        run: |
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/files.txt"
+          node scripts/git-conventions.mjs spec "$SOURCE" "$TITLE" "$RUNNER_TEMP/files.txt"
