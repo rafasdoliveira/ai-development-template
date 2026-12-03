@@ -1,41 +1,41 @@
 name: Bug
-description: Algo não funciona como deveria (fix)
+description: Something does not work as it should (fix)
 title: 'fix: '
 labels: [fix]
 body:
   - type: markdown
     attributes:
       value: |
-        Título no padrão `fix: <resumo>`, em minúsculas e sem ponto final.
-        Não cole dados pessoais nem tokens: use dados fictícios.
+        Title in the `fix: <summary>` format, lowercase and without a final period.
+        Do not paste personal data or tokens: use fake data.
   - type: textarea
-    id: atual
+    id: current
     attributes:
-      label: Comportamento atual
-      description: O que acontece. Inclua a mensagem de erro, o status HTTP ou um print, se houver.
+      label: Current behavior
+      description: What happens. Include the error message, the HTTP status or a screenshot, if any.
     validations:
       required: true
   - type: textarea
-    id: esperado
+    id: expected
     attributes:
-      label: Comportamento esperado
+      label: Expected behavior
     validations:
       required: true
   - type: textarea
-    id: reproduzir
+    id: reproduce
     attributes:
-      label: Como reproduzir
-      description: Passo a passo, com ambiente, perfil de usuário e dados usados.
+      label: How to reproduce
+      description: Step by step, with the environment, user role and data used.
       value: |
         1.
     validations:
       required: true
   - type: textarea
-    id: criterios
+    id: criteria
     attributes:
-      label: Critérios de aceite
+      label: Acceptance criteria
       value: |
-        - [ ] O comportamento esperado acontece
-        - [ ] Há teste que reproduz o bug
+        - [ ] The expected behavior happens
+        - [ ] A test reproduces the bug
     validations:
       required: true

@@ -1,5 +1,5 @@
-# Atualiza as actions dos workflows toda segunda, com PR para a develop.
-# PREENCHER: acrescente o ecossistema do projeto (npm, pip, maven, nuget, docker...).
+# Updates the workflow actions every Monday, with a PR to develop.
+# FILL IN: add the project's ecosystem (npm, pip, maven, nuget, docker...).
 version: 2
 updates:
   - package-ecosystem: github-actions

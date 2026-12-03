@@ -254,8 +254,8 @@
       "Edit(./.claude/settings.json)",
       "Edit(./.codex/**)",
       "Edit(./.gemini/**)",
-      "Bash(node scripts/aplicar-perfil.mjs *)",
-      "PowerShell(node scripts/aplicar-perfil.mjs *)"
+      "Bash(node scripts/apply-profile.mjs *)",
+      "PowerShell(node scripts/apply-profile.mjs *)"
     ],
     "allow": [
       "Bash(git status)",
@@ -274,8 +274,8 @@
       "Bash(gh pr view *)",
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
-      "Bash(node scripts/convencoes-git.mjs *)",
-      "Bash(node scripts/labels.mjs validar)",
+      "Bash(node scripts/git-conventions.mjs *)",
+      "Bash(node scripts/labels.mjs validate)",
       "PowerShell(git status)",
       "PowerShell(git status *)",
       "PowerShell(git diff)",
@@ -292,16 +292,16 @@
       "PowerShell(gh pr view *)",
       "PowerShell(gh pr diff *)",
       "PowerShell(gh pr checks *)",
-      "PowerShell(node scripts/convencoes-git.mjs *)",
-      "PowerShell(node scripts/labels.mjs validar)",
+      "PowerShell(node scripts/git-conventions.mjs *)",
+      "PowerShell(node scripts/labels.mjs validate)",
       "Bash(node --test *)",
       "PowerShell(node --test *)",
-      "Bash(node scripts/permissoes.mjs)",
-      "Bash(node scripts/conferir-docs.mjs)",
-      "PowerShell(node scripts/permissoes.mjs)",
-      "PowerShell(node scripts/conferir-docs.mjs)",
-      "Bash(node scripts/versao.mjs mostrar)",
-      "PowerShell(node scripts/versao.mjs mostrar)"
+      "Bash(node scripts/permissions.mjs)",
+      "Bash(node scripts/check-docs.mjs)",
+      "PowerShell(node scripts/permissions.mjs)",
+      "PowerShell(node scripts/check-docs.mjs)",
+      "Bash(node scripts/version.mjs show)",
+      "PowerShell(node scripts/version.mjs show)"
     ]
   }
 }

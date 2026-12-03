@@ -1,0 +1,28 @@
+  node-project:
+    name: Lint, tests and build (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Replace with pnpm/action-setup or corepack if the project uses pnpm or yarn
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Type check
+        run: npm run typecheck --if-present
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build --if-present

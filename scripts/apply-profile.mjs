@@ -1,0 +1,260 @@
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { checkPermissions, readSettings } from './permissions.mjs'
+
+// Applies a profile from profiles/<name>/ (ADR-007): from a profile.json, it generates the rules
+// in each AI tool's format and appends the .gitignore, hook, Dependabot and CI snippets.
+// Idempotent: each snippet sits between markers, and a profile already applied is not repeated.
+export const PROFILES_FOLDER = 'profiles'
+const CLAUDE_DECISIONS = { block: 'deny', ask: 'ask', allow: 'allow' }
+const CODEX_DECISIONS = { block: 'forbidden', ask: 'prompt', allow: 'allow' }
+const GEMINI_DECISIONS = {
+  block: ['deny', 900],
+  ask: ['ask_user', 500],
+  allow: ['allow', 100],
+}
+const JUSTIFICATIONS = {
+  block: 'Blocked by the profile: ask the user to run it manually.',
+  ask: 'Installs, removes or changes dependencies: confirm with the user.',
+  allow: 'Project check.',
+}
+const CODEX_FILES_TABLE = /^\[permissions\.[^\]]+\.filesystem\.":workspace_roots"\]\s*$/
+
+const opening = (name) => `>>> profile: ${name}`
+const closing = (name) => `<<< profile: ${name}`
+
+export function readProfile(root, name) {
+  const folder = path.join(root, PROFILES_FOLDER, name)
+  const file = path.join(folder, 'profile.json')
+  if (!existsSync(file)) {
+    throw new Error(`Profile "${name}" does not exist. Available: ${listProfiles(root).join(', ')}`)
+  }
+  const profile = JSON.parse(readFileSync(file, 'utf8'))
+  const ci = path.join(folder, 'ci.yml')
+  return { ...profile, name, ci: existsSync(ci) ? readFileSync(ci, 'utf8') : '' }
+}
+
+export function listProfiles(root) {
+  const folder = path.join(root, PROFILES_FOLDER)
+  if (!existsSync(folder)) return []
+  return readdirSync(folder)
+    .filter((name) => !name.startsWith('_') && existsSync(path.join(folder, name, 'profile.json')))
+    .sort()
+}
+
+function* profileCommands(profile) {
+  for (const [decision, prefixes] of Object.entries(profile.commands ?? {})) {
+    if (!CLAUDE_DECISIONS[decision]) throw new Error(`Unknown decision in the profile: ${decision}`)
+    for (const prefix of prefixes) yield { decision, prefix: prefix.trim().replaceAll(/\s+/g, ' ') }
+  }
+}
+
+// One concrete example for each glob: *.db becomes example.db and folder/example.db
+function globExamples(glob) {
+  const concrete = glob.replaceAll('**/', '').replaceAll('*', 'example').replace(/\/$/, '/example')
+  return glob.includes('/') ? [concrete] : [concrete, `folder/${concrete}`]
+}
+
+// ------------------------------------------------------------- generators (pure, tested)
+
+export function claudeRules(profile) {
+  const rules = { deny: [], ask: [], allow: [] }
+  for (const { decision, prefix } of profileCommands(profile)) {
+    for (const shell of ['Bash', 'PowerShell']) {
+      rules[CLAUDE_DECISIONS[decision]].push(`${shell}(${prefix})`, `${shell}(${prefix} *)`)
+    }
+  }
+  for (const glob of profile.blockedFiles ?? []) {
+    for (const tool of ['Read', 'Edit']) {
+      rules.deny.push(`${tool}(./${glob})`, `${tool}(./**/${glob})`)
+    }
+  }
+  return rules
+}
+
+export function codexRules(profile) {
+  return [...profileCommands(profile)]
+    .map(({ decision, prefix }) =>
+      [
+        'prefix_rule(',
+        `    pattern = ${JSON.stringify(prefix.split(' '))},`,
+        `    decision = "${CODEX_DECISIONS[decision]}",`,
+        `    justification = "${JUSTIFICATIONS[decision]}",`,
+        `    match = [${JSON.stringify(prefix)}],`,
+        ')',
+      ].join('\n'),
+    )
+    .join('\n\n')
+}
+
+export function geminiRules(profile) {
+  return [...profileCommands(profile)]
+    .map(({ decision, prefix }) => {
+      const [geminiDecision, priority] = GEMINI_DECISIONS[decision]
+      return [
+        '[[rule]]',
+        'toolName = "run_shell_command"',
+        `commandPrefix = ${JSON.stringify(prefix)}`,
+        `decision = "${geminiDecision}"`,
+        `priority = ${priority}`,
+      ].join('\n')
+    })
+    .join('\n\n')
+}
+
+export function profileExamples(profile) {
+  const examples = { commands: {}, files: {} }
+  for (const { decision, prefix } of profileCommands(profile)) {
+    ;(examples.commands[decision] ??= []).push(prefix)
+  }
+  for (const glob of profile.blockedFiles ?? []) {
+    ;(examples.files.block ??= []).push(...globExamples(glob))
+  }
+  return examples
+}
+
+export function dependabotEntry(ecosystem) {
+  return [
+    `  - package-ecosystem: ${ecosystem}`,
+    '    directory: /',
+    '    target-branch: develop',
+    '    schedule:',
+    '      interval: weekly',
+    '      day: monday',
+    '    commit-message:',
+    '      prefix: chore',
+    '      include: scope',
+    '    labels:',
+    '      - chore',
+    '      - dependencies',
+    '    groups:',
+    '      minor-and-patch:',
+    '        update-types: [minor, patch]',
+  ].join('\n')
+}
+
+// ------------------------------------------------------------- applying to the files
+
+// Appends the block between markers, only once; returns null if the profile was already there
+export function appendBlock(text, name, content, comment = '#') {
+  if (text.includes(`${comment} ${opening(name)}`)) return null
+  const separator = text.endsWith('\n') ? '' : '\n'
+  return (
+    `${text}${separator}\n${comment} ${opening(name)} (scripts/apply-profile.mjs)\n` +
+    `${content.trimEnd()}\n${comment} ${closing(name)}\n`
+  )
+}
+
+export function mergeLists(target, source) {
+  for (const [key, values] of Object.entries(source)) {
+    target[key] = [...new Set([...(target[key] ?? []), ...values])]
+  }
+  return target
+}
+
+function editText(root, relative, edit) {
+  const file = path.join(root, relative)
+  if (!existsSync(file)) return `${relative}: does not exist, skipped`
+  const updated = edit(readFileSync(file, 'utf8'))
+  if (updated === null) return `${relative}: already had the profile`
+  writeFileSync(file, updated)
+  return `${relative}: updated`
+}
+
+function editJson(root, relative, edit) {
+  return editText(root, relative, (text) => {
+    const before = JSON.stringify(JSON.parse(text))
+    const data = edit(JSON.parse(text))
+    return JSON.stringify(data) === before ? null : `${JSON.stringify(data, null, 2)}\n`
+  })
+}
+
+function appendCodexFiles(text, profile) {
+  const globs = profile.blockedFiles ?? []
+  if (globs.length === 0) return null
+  const headers = text.split('\n').filter((line) => /^\[/.test(line.trim()))
+  if (!CODEX_FILES_TABLE.test(headers.at(-1)?.trim() ?? '')) {
+    throw new Error('.codex/config.toml: the filesystem.":workspace_roots" table must be the last one')
+  }
+  const lines = globs.flatMap((glob) => [`"${glob}" = "deny"`, `"**/${glob}" = "deny"`])
+  return appendBlock(text, profile.name, lines.join('\n'))
+}
+
+export function applyProfile(root, name) {
+  const profile = readProfile(root, name)
+  const report = [
+    editJson(root, '.claude/settings.json', (settings) => {
+      mergeLists((settings.permissions ??= {}), claudeRules(profile))
+      return settings
+    }),
+    editText(root, '.codex/rules/default.rules', (text) =>
+      profile.commands ? appendBlock(text, name, codexRules(profile)) : null,
+    ),
+    editText(root, '.codex/config.toml', (text) => appendCodexFiles(text, profile)),
+    editText(root, '.gemini/policies/project.toml', (text) =>
+      profile.commands ? appendBlock(text, name, geminiRules(profile)) : null,
+    ),
+    editText(root, '.geminiignore', (text) =>
+      profile.blockedFiles?.length
+        ? appendBlock(text, name, profile.blockedFiles.join('\n'))
+        : null,
+    ),
+    editJson(root, '.agents/permissions.json', (examples) => {
+      const fromProfile = profileExamples(profile)
+      mergeLists((examples.commands ??= {}), fromProfile.commands)
+      mergeLists((examples.files ??= {}), fromProfile.files)
+      return examples
+    }),
+    editText(root, '.gitignore', (text) =>
+      profile.gitignore?.length ? appendBlock(text, name, profile.gitignore.join('\n')) : null,
+    ),
+    editText(root, '.githooks/pre-commit', (text) =>
+      profile.preCommit?.length ? appendBlock(text, name, profile.preCommit.join('\n')) : null,
+    ),
+    editText(root, '.github/dependabot.yml', (text) =>
+      profile.dependabot?.length
+        ? appendBlock(text, name, profile.dependabot.map(dependabotEntry).join('\n'))
+        : null,
+    ),
+    // The job goes at the end of ci.yml, where the job list is
+    editText(root, '.github/workflows/ci.yml', (text) =>
+      profile.ci ? appendBlock(text, name, profile.ci) : null,
+    ),
+  ]
+  return { profile, report }
+}
+
+function main() {
+  const root = process.cwd()
+  const [name] = process.argv.slice(2)
+  if (!name || name === '--list') {
+    const profiles = listProfiles(root)
+    process.stdout.write(
+      'Usage: node scripts/apply-profile.mjs <profile>\n\nProfiles:\n' +
+        profiles.map((p) => `  ${p}: ${readProfile(root, p).description ?? ''}`).join('\n') +
+        '\n',
+    )
+    process.exit(name ? 0 : 2)
+  }
+
+  const { profile, report } = applyProfile(root, name)
+  process.stdout.write(`Profile ${profile.name}:\n${report.map((line) => `  ${line}`).join('\n')}\n`)
+
+  const examples = JSON.parse(readFileSync(path.join(root, '.agents/permissions.json'), 'utf8'))
+  const mismatches = checkPermissions(readSettings(root), examples)
+  if (mismatches.length > 0) {
+    process.stderr.write(
+      `\n${mismatches.length} examples with a different decision across the tools: ` +
+        'run node scripts/permissions.mjs to see them.\n',
+    )
+    process.exit(1)
+  }
+  process.stdout.write(
+    '\nPermissions checked. Still to do: the "Commands" table and step 4 of AGENTS.md ' +
+      `(suggestions in profiles/${profile.name}/README.md), and review the CI job that was appended.\n`,
+  )
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main()

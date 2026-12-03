@@ -1,69 +1,69 @@
-# Template de desenvolvimento com IA
+# AI development template
 
-Base para projetos desenvolvidos com agentes de IA (Claude Code, Codex, Gemini CLI, Cursor, Copilot), sem amarrar a uma ferramenta nem a uma stack. Reúne o processo que já funcionou em projetos reais: regras num arquivo só, permissões equivalentes em cada ferramenta, specs com critérios que viram testes, decisões registradas no repositório e convenções de git conferidas por hook e por CI.
+A base for projects built with AI agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot), without tying them to one tool or one stack. It gathers the process that already worked in real projects: rules in a single file, equivalent permissions in each tool, specs whose criteria become tests, decisions recorded in the repository and git conventions checked by hooks and CI.
 
-## O que vem pronto
+## What comes ready
 
-| Peça                               | Onde                                                            | Para quê                                                                                  |
+| Piece                              | Where                                                           | What for                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Regras para todos os agentes       | `AGENTS.md` (+ `CLAUDE.md` e `GEMINI.md`, que só o importam)    | Uma fonte única: muda num lugar, vale para todas as ferramentas                           |
-| Permissões                         | `.claude/settings.json`, `.codex/`, `.gemini/`, `.geminiignore` | Agente não faz push, não lê `.env`, pede confirmação para commit e para mexer no GitHub   |
-| Skills                             | `.agents/skills/` (`.claude/skills` é um link)                  | Roteiros: iniciar o projeto, implementar mudança, escrever, revisar e implementar spec, registrar decisão |
-| Subagentes                         | `.claude/agents/`                                               | `revisor-codigo` e `escritor-testes` (checklists nas outras ferramentas)                  |
-| Specs, ADRs e postmortems          | `docs/`                                                         | O que fazer (critérios `CA-N`), por que é assim e o que falhou, versionados com o código |
-| Hooks do git                       | `.githooks/`                                                    | Mensagem de commit, segredos no stage e nome da branch                                    |
-| Workflows                          | `.github/workflows/`                                            | CI dos scripts, convenções do PR, labels automáticas, issue a partir da spec aprovada, release com tag e notas |
-| Modelos de issue e PR, labels      | `.github/`                                                      | Issues e PRs no mesmo formato, labels versionadas em `labels.json`                        |
-| Perfis por stack                   | `perfis/`                                                       | Permissões, CI, hooks e Dependabot prontos para Node, Python e Java; modelo para outras   |
+| Rules for every agent              | `AGENTS.md` (+ `CLAUDE.md` and `GEMINI.md`, which only import it) | A single source: change it in one place, it applies to every tool                       |
+| Permissions                        | `.claude/settings.json`, `.codex/`, `.gemini/`, `.geminiignore` | The agent does not push, does not read `.env`, asks before committing and before touching GitHub |
+| Skills                             | `.agents/skills/` (`.claude/skills` is a link)                  | Scripts: init the project, implement a change, write, review and implement a spec, record a decision |
+| Subagents                          | `.claude/agents/`                                               | `code-reviewer` and `test-writer` (checklists in the other tools)                         |
+| Specs, ADRs and postmortems        | `docs/`                                                         | What to do (`AC-N` criteria), why it is so and what failed, versioned with the code       |
+| Git hooks                          | `.githooks/`                                                    | Commit message, secrets in the stage and branch name                                      |
+| Workflows                          | `.github/workflows/`                                            | Script CI, PR conventions, automatic labels, issue from the approved spec, release with tag and notes |
+| Issue and PR templates, labels     | `.github/`                                                      | Issues and PRs in the same format, labels versioned in `labels.json`                      |
+| Stack profiles                     | `profiles/`                                                     | Permissions, CI, hooks and Dependabot ready for Node, Python and Java; a template for others |
 
-Os scripts de `scripts/` são Node puro (22+), sem dependências, com testes em `node:test`: funcionam em projeto Node, Python, Java, .NET ou qualquer outro (ADR-005).
+The scripts in `scripts/` are plain Node (22+), without dependencies, with tests in `node:test`: they work in a Node, Python, Java, .NET or any other project (ADR-005).
 
-## Como usar
+## How to use it
 
-1. **Crie o repositório** a partir deste template (botão "Use this template" no GitHub, ou `gh repo create <nome> --template rafasdoliveira/ai-development-template --private --clone`). Para um projeto que já existe, copie os arquivos para ele.
-2. **Configure o clone** (uma vez por clone; no Windows, ligue antes o Modo de Desenvolvedor, para o link das skills):
+1. **Create the repository** from this template (the "Use this template" button on GitHub, or `gh repo create <name> --template rafasdoliveira/ai-development-template --private --clone`). For an existing project, copy the files into it.
+2. **Set up the clone** (once per clone; on Windows, turn on Developer Mode first, for the skills link):
 
    ```bash
-   node scripts/configurar.mjs
+   node scripts/setup.mjs
    ```
 
-3. **Adapte ao projeto:** se houver um perfil para a stack, aplique-o (`node scripts/aplicar-perfil.mjs --listar`; ver `perfis/README.md`). Depois peça ao seu agente para rodar a skill `iniciar-projeto`, que também aplica o perfil se você não o fez. Ela preenche os trechos marcados com `PREENCHER` (visão geral, stack, estrutura, comandos, convenções, permissões dos comandos do projeto, CI) lendo o código, ou perguntando quando o repositório está vazio. Para conferir o que falta: `git grep -n PREENCHER`.
-4. **No GitHub:**
-   - crie a branch `develop` e deixe-a como padrão (`gh repo edit --default-branch develop`);
-   - rode uma vez o workflow "Sincronizar labels" (Actions → Sincronizar labels → Run workflow);
-   - se o plano permitir, exija na proteção da `develop` e da `main` os checks "Título, branch e destino" e "Scripts do repositório".
-5. **Gemini CLI:** a política do projeto ainda precisa ser linkada no tier do usuário (ver `docs/agentes/ferramentas.md`).
+3. **Adapt it to the project:** if there is a profile for the stack, apply it (`node scripts/apply-profile.mjs --list`; see `profiles/README.md`). Then ask your agent to run the `init-project` skill, which also applies the profile if you did not. It fills in the parts marked `FILL IN` (overview, stack, structure, commands, conventions, permissions for the project's commands, CI) by reading the code, or by asking when the repository is empty. To see what is left: `git grep -n "FILL IN"`.
+4. **On GitHub:**
+   - create the `develop` branch and make it the default (`gh repo edit --default-branch develop`);
+   - run the "Sync labels" workflow once (Actions → Sync labels → Run workflow);
+   - if your plan allows it, require the "Title, branch and target" and "Repository scripts" checks in the `develop` and `main` protection.
+5. **Gemini CLI:** the project policy still has to be linked into the user tier (see `docs/agents/tools.md`).
 
-## O fluxo, em resumo
+## The flow, in short
 
 ```
-pedido ──► spec (rascunho) ──► revisar-spec ──► dono aprova ──► PR só de docs/ ──► issue criada pelo workflow
-                                                                                          │
-   PR para develop ◄── revisor-codigo ◄── um teste por CA-N, antes do código ◄── branch <N>-<slug>
+request ──► spec (draft) ──► review-spec ──► owner approves ──► docs-only PR ──► issue created by the workflow
+                                                                                        │
+   PR to develop ◄── code-reviewer ◄── one test per AC-N, before the code ◄── branch <N>-<slug>
 ```
 
-Tarefa pequena pula a spec: issue → branch `<N>-<slug>` → código e testes → verificação → PR. Os detalhes estão no `AGENTS.md` ("Fluxo de trabalho") e em `docs/README.md`.
+A small task skips the spec: issue → branch `<N>-<slug>` → code and tests → verification → PR. The details are in `AGENTS.md` ("Workflow") and in `docs/README.md`.
 
-## Convenções
+## Conventions
 
-| O quê        | Padrão                                                      | Conferido por                         |
+| What         | Format                                                      | Checked by                            |
 | ------------ | ----------------------------------------------------------- | ------------------------------------- |
-| Branch       | `<N>-<slug>` saída da `develop` (`spec/NNN-<slug>`, `hotfix/<slug>`) | hook `pre-push`, `convencoes-pr.yml` |
-| Commit       | `<tipo>(#<N>): <descrição>`, Conventional Commits, sem coautoria de IA | hook `commit-msg`              |
-| Título do PR | `<tipo>(#<N>): <resumo>`                                    | `convencoes-pr.yml`                   |
-| Destino      | PR para a `develop`; para a `main` só da `develop` ou de `hotfix/*` | `convencoes-pr.yml`           |
-| Versão       | SemVer no arquivo do projeto; release pelo PR `chore(release): vX.Y.Z` para a `main` | `convencoes-pr.yml`, `release.yml` |
-| Segredos     | nada de `.env`, chaves ou tokens no commit                  | hook `pre-commit`                     |
+| Branch       | `<N>-<slug>` from `develop` (`spec/NNN-<slug>`, `hotfix/<slug>`) | `pre-push` hook, `pr-conventions.yml` |
+| Commit       | `<type>(#<N>): <description>`, Conventional Commits, no AI co-authorship | `commit-msg` hook           |
+| PR title     | `<type>(#<N>): <summary>`                                   | `pr-conventions.yml`                  |
+| Target       | PRs to `develop`; to `main` only from `develop` or `hotfix/*` | `pr-conventions.yml`                |
+| Version      | SemVer in the project file; release through the `chore(release): vX.Y.Z` PR to `main` | `pr-conventions.yml`, `release.yml` |
+| Secrets      | no `.env`, keys or tokens in the commit                     | `pre-commit` hook                     |
 
-## Decisões do template
+## Template decisions
 
-Estão em `docs/adr/`, com os números 001 a 019 reservados ao template: specs e decisões no repositório, `AGENTS.md` como fonte única, commits sem coautoria de IA, issue criada a partir da spec aprovada, convenções verificadas por scripts sem dependências e permissões conferidas por exemplos. Os ADRs do projeto começam no 020.
+They are in `docs/adr/`, with numbers 001 to 019 reserved for the template: specs and decisions in the repository, `AGENTS.md` as the single source, commits without AI co-authorship, the issue created from the approved spec, conventions checked by dependency-free scripts, permissions checked by examples, stack profiles as data, version and release, and English as the template language. The project's ADRs start at 020.
 
-## Desenvolvendo o template
+## Working on the template
 
 ```bash
 node --test "scripts/*.test.mjs"
-node scripts/labels.mjs validar
-node scripts/permissoes.mjs
-node scripts/conferir-docs.mjs
+node scripts/labels.mjs validate
+node scripts/permissions.mjs
+node scripts/check-docs.mjs
 ```

@@ -1,36 +1,36 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { lerToml } from './toml.mjs'
+import { readToml } from './toml.mjs'
 
-describe('lerToml', () => {
-  it('lê chaves soltas, tabelas com chave entre aspas e comentários', () => {
+describe('readToml', () => {
+  it('reads bare keys, tables with a quoted key and comments', () => {
     // Arrange
-    const texto = [
-      '# comentário',
-      'project_doc_max_bytes = 65536 # limite',
-      'default_permissions = "projeto"',
-      '[permissions.projeto.filesystem.":workspace_roots"]',
+    const text = [
+      '# comment',
+      'project_doc_max_bytes = 65536 # limit',
+      'default_permissions = "project"',
+      '[permissions.project.filesystem.":workspace_roots"]',
       '".env" = "deny"',
       '"**/*.pem" = "deny"',
     ].join('\n')
 
     // Act
-    const toml = lerToml(texto)
+    const toml = readToml(text)
 
     // Assert
     assert.deepEqual(toml, {
       project_doc_max_bytes: 65536,
-      default_permissions: 'projeto',
+      default_permissions: 'project',
       permissions: {
-        projeto: { filesystem: { ':workspace_roots': { '.env': 'deny', '**/*.pem': 'deny' } } },
+        project: { filesystem: { ':workspace_roots': { '.env': 'deny', '**/*.pem': 'deny' } } },
       },
     })
   })
 
-  it('lê listas de tabelas, strings literais com barra invertida e listas de strings', () => {
+  it('reads arrays of tables, literal strings with backslashes and lists of strings', () => {
     // Arrange
-    const texto = [
+    const text = [
       '[[rule]]',
       'toolName = ["read_file", "write_file"]',
       String.raw`commandRegex = '^rm\s+-r'`,
@@ -42,7 +42,7 @@ describe('lerToml', () => {
     ].join('\n')
 
     // Act
-    const toml = lerToml(texto)
+    const toml = readToml(text)
 
     // Assert
     assert.deepEqual(toml.rule, [
@@ -51,25 +51,25 @@ describe('lerToml', () => {
     ])
   })
 
-  it('lê a versão do pyproject.toml', () => {
+  it('reads the version from pyproject.toml', () => {
     // Arrange
-    const texto = '[project]\nname = "api"\nversion = "1.4.0"\n\n[tool.poetry]\nversion = "0.0.0"\n'
+    const text = '[project]\nname = "api"\nversion = "1.4.0"\n\n[tool.poetry]\nversion = "0.0.0"\n'
 
     // Act
-    const toml = lerToml(texto)
+    const toml = readToml(text)
 
     // Assert
     assert.equal(toml.project.version, '1.4.0')
   })
 
-  it('diz a linha do erro em sintaxe que não suporta', () => {
+  it('reports the line of an unsupported syntax', () => {
     // Arrange
-    const texto = 'nome = "a"\nvalor = { a = 1 }\n'
+    const text = 'name = "a"\nvalue = { a = 1 }\n'
 
     // Act
-    const ler = () => lerToml(texto)
+    const read = () => readToml(text)
 
     // Assert
-    assert.throws(ler, /linha 2/)
+    assert.throws(read, /line 2/)
   })
 })

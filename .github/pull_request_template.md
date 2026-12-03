@@ -1,19 +1,19 @@
-<!-- Título no padrão <tipo>(#<N>): <resumo>. Sem Co-Authored-By nem marca de agente de IA. -->
+<!-- Title in the <type>(#<N>): <summary> format. No Co-Authored-By and no AI agent mark. -->
 
 Closes #<N>
 
-## O que mudou
+## What changed
 
 -
 
-## Decisões
+## Decisions
 
-<!-- Escolhas que não estão óbvias no código, ou "Nenhuma". ADR criado, se houver. -->
+<!-- Choices that are not obvious from the code, or "None". The ADR created, if any. -->
 
-## Como verificar
+## How to verify
 
-<!-- Comandos rodados (lint, testes, tipos, build) e o resultado; o que não pôde ser rodado. -->
+<!-- Commands run (lint, tests, types, build) and the result; what could not be run. -->
 
-- [ ] Verificação do passo 4 do "Fluxo de trabalho" do AGENTS.md
-- [ ] Spec atualizada (situação e seção "Implementação"), se o PR implementa uma
-- [ ] AGENTS.md ou `docs/agentes/` atualizados, se a mudança alterou arquitetura, estrutura, convenções ou pendências
+- [ ] Check from step 4 of the "Workflow" in AGENTS.md
+- [ ] Spec updated (status and "Implementation" section), if the PR implements one
+- [ ] AGENTS.md or `docs/agents/` updated, if the change altered architecture, structure, conventions or open items

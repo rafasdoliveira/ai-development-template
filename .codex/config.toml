@@ -1,22 +1,22 @@
-# Configuração de projeto do Codex (equivalente às permissões de leitura do .claude/settings.json).
-# O Codex só carrega este arquivo, e o .codex/rules/, quando o projeto está marcado como confiável.
-# approval_policy, sandbox_mode e sandbox_workspace_write não são aceitos na camada de projeto:
-# o modo de aprovação fica na configuração de cada desenvolvedor (~/.codex/config.toml).
-# Os perfis de permissão não se combinam com sandbox_mode: se o ~/.codex/config.toml definir
-# sandbox_mode, remova-o para que este perfil tenha efeito.
+# Codex project settings (equivalent to the read permissions in .claude/settings.json).
+# Codex only loads this file, and .codex/rules/, when the project is marked as trusted.
+# approval_policy, sandbox_mode and sandbox_workspace_write are not accepted in the project layer:
+# the approval mode stays in each developer's settings (~/.codex/config.toml).
+# Permission profiles do not combine with sandbox_mode: if ~/.codex/config.toml sets
+# sandbox_mode, remove it so this profile takes effect.
 
-# O limite padrão do AGENTS.md é 32 KiB; acima disso o Codex o trunca. O AGENTS.md fica abaixo
-# de 48 KB, com folga até este limite; o que passar disso vai para docs/agentes/ (ADR-002).
+# The default AGENTS.md limit is 32 KiB; above it Codex truncates the file. AGENTS.md stays below
+# 48 KB, with room to spare under this limit; anything beyond goes to docs/agents/ (ADR-002).
 project_doc_max_bytes = 65536
 
-default_permissions = "projeto"
+default_permissions = "project"
 
-[permissions.projeto]
+[permissions.project]
 extends = ":workspace"
 
-# Segredos e logs não podem ser lidos (AGENTS.md, "Não faça").
-[permissions.projeto.filesystem.":workspace_roots"]
-# O .env.example fica liberado: é a referência das variáveis
+# Secrets and logs may not be read (AGENTS.md, "Don't").
+[permissions.project.filesystem.":workspace_roots"]
+# .env.example stays allowed: it is the reference for the variables
 ".env" = "deny"
 ".env.local" = "deny"
 ".env.*.local" = "deny"

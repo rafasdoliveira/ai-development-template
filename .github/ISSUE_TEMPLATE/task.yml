@@ -1,0 +1,30 @@
+name: Technical task
+description: Refactoring, documentation, tests, CI, build, performance or maintenance
+title: '<type>: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Replace `<type>` in the title with `refactor`, `docs`, `test`, `ci`, `build`, `perf`,
+        `style` or `chore` and add the label with the same name.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: what-to-do
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ]
+    validations:
+      required: true

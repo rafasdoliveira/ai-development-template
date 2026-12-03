@@ -1,7 +1,7 @@
-// API do GitHub direto pelo fetch do Node: funciona em runner self-hosted sem o gh instalado
+// GitHub API through Node's fetch: works on self-hosted runners without the gh CLI
 export const API = 'https://api.github.com'
 
-function cabecalhos(token) {
+function headers(token) {
   return {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${token}`,
@@ -9,30 +9,30 @@ function cabecalhos(token) {
   }
 }
 
-export async function chamarApi(caminho, token, opcoes = {}) {
-  const url = `${API}${caminho}`
-  const resposta = await fetch(url, { ...opcoes, headers: cabecalhos(token) })
-  if (!resposta.ok) {
-    throw new Error(`GitHub respondeu ${resposta.status} em ${url}: ${await resposta.text()}`)
+export async function callApi(route, token, options = {}) {
+  const url = `${API}${route}`
+  const response = await fetch(url, { ...options, headers: headers(token) })
+  if (!response.ok) {
+    throw new Error(`GitHub answered ${response.status} on ${url}: ${await response.text()}`)
   }
-  return resposta.status === 204 ? null : resposta.json()
+  return response.status === 204 ? null : response.json()
 }
 
-// De 100 em 100, até a página incompleta
-export async function listarTudo(caminho, token) {
-  const separador = caminho.includes('?') ? '&' : '?'
-  const itens = []
-  for (let pagina = 1; ; pagina++) {
-    const lote = await chamarApi(`${caminho}${separador}per_page=100&page=${pagina}`, token)
-    itens.push(...lote)
-    if (lote.length < 100) return itens
+// 100 at a time, until an incomplete page
+export async function listAll(route, token) {
+  const separator = route.includes('?') ? '&' : '?'
+  const items = []
+  for (let page = 1; ; page++) {
+    const batch = await callApi(`${route}${separator}per_page=100&page=${page}`, token)
+    items.push(...batch)
+    if (batch.length < 100) return items
   }
 }
 
-export function ambienteDoGitHub() {
-  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repositorio } = process.env
-  if (!token || !repositorio) {
-    throw new Error('Defina GITHUB_TOKEN e GITHUB_REPOSITORY (ex.: organizacao/repositorio).')
+export function githubEnvironment() {
+  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repository } = process.env
+  if (!token || !repository) {
+    throw new Error('Set GITHUB_TOKEN and GITHUB_REPOSITORY (e.g. organization/repository).')
   }
-  return { token, repositorio }
+  return { token, repository }
 }
