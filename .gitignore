@@ -1,0 +1,23 @@
+# Segredos: só o .env.example é versionado
+.env
+.env.*
+!.env.example
+.env_*
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Locais
+logs/
+*.log
+*.db
+*.sqlite3
+.DS_Store
+Thumbs.db
+
+# Configuração pessoal das ferramentas de IA
+.claude/settings.local.json
+.claude/*.local.*
+
+# PREENCHER: dependências e artefatos de build da stack (node_modules/, dist/, venv/, target/, bin/, obj/...)

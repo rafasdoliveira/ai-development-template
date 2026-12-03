@@ -1,0 +1,30 @@
+name: Tarefa técnica
+description: Refatoração, documentação, testes, CI, build, desempenho ou manutenção
+title: '<tipo>: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Troque `<tipo>` no título por `refactor`, `docs`, `test`, `ci`, `build`, `perf`, `style`
+        ou `chore` e adicione a label de mesmo nome.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Por que isto é necessário.
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-fazer
+    attributes:
+      label: O que fazer
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      value: |
+        - [ ]
+    validations:
+      required: true

@@ -1,0 +1,41 @@
+name: Funcionalidade
+description: Funcionalidade nova ou mudança de comportamento (feat)
+title: 'feat: '
+labels: [feat]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Título no padrão `feat: <resumo>`, em minúsculas e sem ponto final. A branch sai da issue:
+        `gh issue develop <N> --base develop --name <N>-<slug> --checkout`.
+        Funcionalidade com várias regras começa por uma spec (`docs/README.md`).
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Por que isto é necessário. Cite a spec, a tela, o endpoint ou a issue relacionada.
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-fazer
+    attributes:
+      label: O que fazer
+      description: O que muda, do ponto de vista de quem usa.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Verificáveis, em checklist.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: fora-do-escopo
+    attributes:
+      label: Fora do escopo
+      description: O que não entra nesta issue (vira outra issue, se for o caso).
+    validations:
+      required: false

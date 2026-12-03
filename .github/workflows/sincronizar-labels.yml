@@ -1,0 +1,40 @@
+# Cria ou atualiza no GitHub as labels de .github/labels.json (nome, cor e descrição). Não apaga
+# as que estão só no GitHub: lista no log, para decisão manual. Rode à mão (workflow_dispatch)
+# logo depois de criar o repositório a partir do template.
+name: Sincronizar labels
+
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/labels.json']
+  workflow_dispatch:
+
+concurrency:
+  group: sincronizar-labels
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sincronizar:
+    name: Labels do labels.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Validar o labels.json
+        run: node scripts/labels.mjs validar
+
+      - name: Sincronizar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/labels.mjs sincronizar

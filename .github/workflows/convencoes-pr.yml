@@ -1,0 +1,60 @@
+# Confere o título do PR, o nome da branch, o destino e o PR da spec. Separado do CI para rodar
+# também quando só o título ou a base mudam. Regras em scripts/convencoes-git.mjs; o padrão, em
+# "Fluxo de trabalho" no AGENTS.md.
+name: Convenções do PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: convencoes-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  convencoes:
+    name: Título, branch e destino
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+        with:
+          # O commit de merge do PR e o pai dele, a ponta da base, para a lista de arquivos do PR
+          fetch-depth: 2
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Os valores vão por variável de ambiente, nunca interpolados no script (o título é
+      # digitado por quem abre o PR)
+      - name: Título do PR
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          ORIGEM: ${{ github.head_ref }}
+        run: node scripts/convencoes-git.mjs titulo "$TITULO" "$ORIGEM"
+
+      - name: Nome da branch
+        env:
+          ORIGEM: ${{ github.head_ref }}
+        run: node scripts/convencoes-git.mjs branch "$ORIGEM"
+
+      - name: Branch de destino
+        env:
+          BASE: ${{ github.base_ref }}
+          ORIGEM: ${{ github.head_ref }}
+        run: node scripts/convencoes-git.mjs destino "$BASE" "$ORIGEM"
+
+      # PR da spec (branch spec/NNN-<slug>, título docs(spec-NNN): ...) só mexe em docs/ (ADR-004).
+      # O checkout do PR é o merge com a base: a diferença para o primeiro pai é o que o PR mudou
+      - name: PR da spec
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          ORIGEM: ${{ github.head_ref }}
+        run: |
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/arquivos.txt"
+          node scripts/convencoes-git.mjs spec "$ORIGEM" "$TITULO" "$RUNNER_TEMP/arquivos.txt"

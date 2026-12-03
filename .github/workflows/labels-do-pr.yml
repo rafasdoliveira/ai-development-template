@@ -1,0 +1,47 @@
+# Aplica as labels automáticas do PR: o tipo pelo título, "breaking" pelo "!", "spec" no PR da
+# spec, "hotfix" pela branch, "release" no PR de release e "área: <nome>" pelos arquivos
+# alterados. Labels manuais (agent, bloqueada...) nunca são removidas. Regras em
+# scripts/labels.mjs; as labels, em .github/labels.json.
+name: Labels do PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: labels-do-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  labels:
+    name: Labels automáticas
+    # No PR do Dependabot o token é só de leitura, e ele mesmo aplica as labels (dependabot.yml).
+    # PR vindo de fork também recebe token só de leitura
+    if: ${{ !startsWith(github.head_ref, 'dependabot/') && !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Aplicar as labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NUMERO: ${{ github.event.pull_request.number }}
+          TITULO: ${{ github.event.pull_request.title }}
+          ORIGEM: ${{ github.head_ref }}
+        run: |
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/arquivos.txt"
+          node scripts/labels.mjs pr "$NUMERO" "$TITULO" "$ORIGEM" "$RUNNER_TEMP/arquivos.txt"

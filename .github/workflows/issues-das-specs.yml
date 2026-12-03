@@ -1,0 +1,39 @@
+# Cria a issue de cada spec aprovada que chega à develop (ADR-004). Spec com "Situação:
+# aprovada", sem número no campo Issue e sem issue (aberta ou fechada) com "**Spec:** SPEC-NNN"
+# no corpo ganha a issue "<tipo>: <título>", com os CA-N em checklist. Regras em
+# scripts/issues-das-specs.mjs; o fluxo, em docs/README.md.
+name: Issues das specs
+
+on:
+  push:
+    branches: [develop]
+    paths: ['docs/specs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: issues-das-specs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  issues:
+    name: Specs aprovadas sem issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Criar as issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ENDERECO_BASE: ${{ github.server_url }}/${{ github.repository }}/blob/develop
+        run: node scripts/issues-das-specs.mjs docs/specs "$ENDERECO_BASE" --criar

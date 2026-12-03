@@ -1,0 +1,26 @@
+{
+  "general": {
+    "defaultApprovalMode": "default"
+  },
+  "security": {
+    "disableYoloMode": true
+  },
+  "context": {
+    "fileName": ["GEMINI.md"],
+    "fileFiltering": {
+      "respectGitIgnore": true,
+      "respectGeminiIgnore": true
+    }
+  },
+  "tools": {
+    "exclude": [
+      "run_shell_command(git push)",
+      "run_shell_command(git reset --hard)",
+      "run_shell_command(git clean)",
+      "run_shell_command(rm -rf)",
+      "run_shell_command(rm -fr)",
+      "run_shell_command(rm -Rf)",
+      "run_shell_command(rm -r)"
+    ]
+  }
+}

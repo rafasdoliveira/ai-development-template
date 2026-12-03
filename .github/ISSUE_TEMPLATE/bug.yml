@@ -1,0 +1,41 @@
+name: Bug
+description: Algo não funciona como deveria (fix)
+title: 'fix: '
+labels: [fix]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Título no padrão `fix: <resumo>`, em minúsculas e sem ponto final.
+        Não cole dados pessoais nem tokens: use dados fictícios.
+  - type: textarea
+    id: atual
+    attributes:
+      label: Comportamento atual
+      description: O que acontece. Inclua a mensagem de erro, o status HTTP ou um print, se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      description: Passo a passo, com ambiente, perfil de usuário e dados usados.
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      value: |
+        - [ ] O comportamento esperado acontece
+        - [ ] Há teste que reproduz o bug
+    validations:
+      required: true

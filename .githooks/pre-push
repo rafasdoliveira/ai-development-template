@@ -1,0 +1,3 @@
+#!/bin/sh
+# Branch no padrão <N>-<slug> (AGENTS.md, "2. Branch").
+node scripts/convencoes-git.mjs branch

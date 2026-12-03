@@ -1,0 +1,55 @@
+# CI do repositório. O job "scripts" testa as convenções do template (scripts/ e labels.json);
+# o job "projeto" é onde entram lint, testes e build da stack escolhida.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Scripts do repositório
+    # Repositório privado gasta os minutos do plano nos runners do GitHub; com runner próprio,
+    # troque por [self-hosted, <rótulo>] em todos os workflows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Testes dos scripts
+        run: node --test "scripts/*.test.mjs"
+
+      - name: Validar o labels.json
+        run: node scripts/labels.mjs validar
+
+      - name: Tamanho do AGENTS.md
+        # Acima de 48 KB o Codex corre o risco de cortar o fim do arquivo (ADR-002)
+        run: |
+          tamanho=$(wc -c < AGENTS.md)
+          echo "AGENTS.md: $tamanho bytes"
+          test "$tamanho" -le 49152 || { echo "AGENTS.md passou de 48 KB: mova detalhes para docs/agentes/"; exit 1; }
+
+  # PREENCHER: lint, checagem de tipos, testes e build do projeto. Exemplo:
+  # projeto:
+  #   name: Lint, testes e build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - run: <instalar>
+  #     - run: <lint>
+  #     - run: <testes>
+  #     - run: <build>

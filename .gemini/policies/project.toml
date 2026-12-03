@@ -1,0 +1,86 @@
+# Policy do Gemini CLI (equivalente ao .claude/settings.json e ao .codex/rules/default.rules).
+#
+# ATENÇÃO: o tier Workspace (.gemini/policies/ do projeto) ainda não é carregado pelo
+# Gemini CLI (google-gemini/gemini-cli#18186). Até isso mudar, este arquivo só tem efeito
+# se for copiado ou linkado no tier User:
+#   mkdir -p ~/.gemini/policies && ln -s "$PWD/.gemini/policies/project.toml" ~/.gemini/policies/<projeto>.toml
+# No tier User as regras valem para todos os projetos do desenvolvedor.
+# Enquanto isso, o .gemini/settings.json e o .geminiignore cobrem parte destas regras.
+#
+# Prioridades: deny (900) > ask_user (500) > allow (100).
+
+# =====================================================================
+# DENY
+# =====================================================================
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git push"
+decision = "deny"
+priority = 900
+denyMessage = "Push é proibido. Informe ao usuário o comando para ele executar manualmente."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^git\s+(reset\s+--hard|clean\s)'
+decision = "deny"
+priority = 900
+denyMessage = "Comando que descarta trabalho. Peça ao usuário para executar manualmente."
+
+[[rule]]
+toolName = "run_shell_command"
+# Qualquer flag recursiva, em qualquer posição (rm -rf x, rm -f -r x, rm --recursive x)
+commandRegex = '^rm\s+(\S+\s+)*(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(\s|$)'
+decision = "deny"
+priority = 900
+denyMessage = "Remoção recursiva proibida. Peça ao usuário para remover manualmente."
+
+# Segredos e logs (AGENTS.md, "Não faça"). O .env.example fica liberado.
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '(^|\s)(cat|head|tail|less|more|grep|rg|sed|awk|strings|xxd|base64|bat)\s(.*[\s/])?(\.env(?!\.example)|\S*\.(pem|key)(\s|$)|logs(/|\s|$))'
+decision = "deny"
+priority = 900
+denyMessage = "Arquivos .env, chaves e logs/ não podem ser lidos. Consulte o .env.example."
+
+[[rule]]
+toolName = ["read_file", "read_many_files", "grep_search", "write_file", "replace"]
+argsPattern = '"([^"]*/)?(\.env(?!\.example)[^"/]*|logs(/[^"]*)?|[^"]*\.(pem|key))"'
+decision = "deny"
+priority = 900
+denyMessage = "Arquivos .env, chaves e logs/ não podem ser lidos nem alterados."
+
+# =====================================================================
+# ASK
+# =====================================================================
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git commit"
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^gh\s+(issue\s+(create|develop|comment|edit|close)|pr\s+(create|edit|comment|merge|close)|(label|release|repo|workflow)\s+(create|edit|run|delete))\b'
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = ["write_file", "replace"]
+argsPattern = '"[^"]*(\.github|\.githooks|\.codex|\.gemini)/[^"]*"'
+decision = "ask_user"
+priority = 500
+
+# =====================================================================
+# ALLOW
+# =====================================================================
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^(git\s+(status|diff|log|show)|gh\s+(issue|pr)\s+(list|view)|gh\s+pr\s+(diff|checks)|node\s+--test)\b'
+decision = "allow"
+priority = 100
+
+# PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça
+# confirmação (ask_user) para os que instalam pacotes, igual ao .claude/settings.json.

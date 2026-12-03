@@ -1,0 +1,130 @@
+# Regras de execução do Codex (equivalente ao .claude/settings.json e ao
+# .gemini/policies/project.toml). Quando várias regras combinam, vale a mais restritiva:
+# forbidden > prompt > allow.
+# O bloqueio de leitura de .env, chaves e logs/ é feito pelo perfil de permissões do
+# .codex/config.toml; as regras abaixo cobrem os comandos que rodam fora do sandbox.
+
+# =====================================================================
+# FORBIDDEN (deny)
+# =====================================================================
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Push é proibido. Informe ao usuário o comando para ele executar manualmente.",
+    match = ["git push", "git push origin main", "git push --force"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "git reset --hard descarta trabalho. Peça ao usuário para executar manualmente.",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset HEAD arquivo.txt"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "git clean apaga arquivos não versionados. Peça ao usuário para executar manualmente.",
+    match = ["git clean -fd"],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-Rf", "-fR", "-r", "-R", "--recursive"]],
+    decision = "forbidden",
+    justification = "Remoção recursiva proibida. Peça ao usuário para remover manualmente.",
+    match = ["rm -rf dist", "rm -fr coverage", "rm -r tmp", "rm --recursive tmp"],
+    not_match = ["rm arquivo.txt"],
+)
+
+# Flag recursiva depois de -f (rm -f -r x)
+prefix_rule(
+    pattern = ["rm", "-f", ["-r", "-R", "--recursive"]],
+    decision = "forbidden",
+    justification = "Remoção recursiva proibida. Peça ao usuário para remover manualmente.",
+    match = ["rm -f -r dist"],
+    not_match = ["rm -f arquivo.txt"],
+)
+
+# Leitura de segredos via shell (tokens exatos: o Codex não aceita curingas).
+# O .env.example fica de fora: é a referência das variáveis.
+prefix_rule(
+    pattern = [
+        ["cat", "head", "tail", "less", "more", "bat", "strings", "xxd", "base64"],
+        [".env", ".env.local", ".env.development", ".env.production", ".env.test"],
+    ],
+    decision = "forbidden",
+    justification = "Arquivos .env contêm segredos e não podem ser lidos. Consulte o .env.example.",
+    match = ["cat .env", "tail .env.production"],
+    not_match = ["cat .env.example", "cat README.md"],
+)
+
+# =====================================================================
+# PROMPT (ask)
+# =====================================================================
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Commit só quando o usuário pedir.",
+    match = ["git commit -F msg.txt"],
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", ["create", "develop", "comment", "edit", "close"]],
+    decision = "prompt",
+    justification = "Cria ou altera algo no GitHub: confirme com o usuário.",
+    match = ["gh issue create --title x", "gh issue comment 1 --body-file x"],
+    not_match = ["gh issue list", "gh issue view 1"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "edit", "comment", "merge", "close"]],
+    decision = "prompt",
+    justification = "Cria ou altera algo no GitHub: confirme com o usuário.",
+    match = ["gh pr create --base develop"],
+    not_match = ["gh pr view 1", "gh pr diff 1"],
+)
+
+prefix_rule(
+    pattern = ["gh", ["label", "release", "repo", "workflow"], ["create", "edit", "run", "delete"]],
+    decision = "prompt",
+    justification = "Cria ou altera algo no GitHub: confirme com o usuário.",
+    match = ["gh label create agent", "gh workflow run ci.yml"],
+)
+
+# =====================================================================
+# ALLOW
+# =====================================================================
+
+prefix_rule(
+    pattern = ["git", ["status", "diff", "log", "show"]],
+    decision = "allow",
+    justification = "Consulta ao repositório.",
+    match = ["git status", "git diff origin/develop...HEAD"],
+)
+
+prefix_rule(
+    pattern = ["gh", ["issue", "pr"], ["list", "view"]],
+    decision = "allow",
+    justification = "Consulta ao GitHub.",
+    match = ["gh issue list --state open", "gh pr view 3"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["diff", "checks"]],
+    decision = "allow",
+    justification = "Consulta ao GitHub.",
+    match = ["gh pr diff 3", "gh pr checks 3"],
+)
+
+prefix_rule(
+    pattern = ["node", "--test"],
+    decision = "allow",
+    justification = "Testes dos scripts do repositório.",
+    match = ["node --test scripts/*.test.mjs"],
+)
+
+# PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça
+# confirmação (decision = "prompt") para os que instalam pacotes, igual ao .claude/settings.json.

@@ -1,0 +1,3 @@
+# Toda issue sai de um dos modelos desta pasta (padrão em "Fluxo de trabalho" do AGENTS.md).
+# Agentes de IA criam a issue pelo gh com as mesmas seções no corpo (--body-file).
+blank_issues_enabled: false

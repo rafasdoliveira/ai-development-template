@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bloqueia .env, chaves, bancos locais e tokens conhecidos nas linhas adicionadas.
+node scripts/bloquear-segredos.mjs --git || exit 1
+
+# PREENCHER: verificações rápidas do projeto sobre os arquivos do stage (formatação, lint,
+# testes relacionados). Ex.: npx lint-staged, pre-commit run, dotnet format --verify-no-changes.

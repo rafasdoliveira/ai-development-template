@@ -1,0 +1,3 @@
+#!/bin/sh
+# Mensagem no padrão <tipo>(#<N>): <descrição>, sem coautoria de IA (AGENTS.md, "5. Commits").
+node scripts/convencoes-git.mjs commit "$1"
