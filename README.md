@@ -70,7 +70,7 @@ A small task skips the spec: issue → branch `<N>-<slug>` → code and tests �
 
 ## Template decisions
 
-They are in `docs/adr/`, with numbers 001 to 019 reserved for the template: specs and decisions in the repository, `AGENTS.md` as the single source, commits without AI co-authorship, the issue created from the approved spec, conventions checked by dependency-free scripts, permissions checked by examples, stack profiles as data, version and release, English as the template language, and (proposed) numbered user stories, the agent delivery cycle with the board, acceptance by any team member and C4 architecture diagrams. The project's ADRs start at 020.
+They are in `docs/adr/`, with numbers 001 to 019 reserved for the template: specs and decisions in the repository, `AGENTS.md` as the single source, commits without AI co-authorship, the issue created from the approved spec, conventions checked by dependency-free scripts, permissions checked by examples, stack profiles as data, version and release, English as the template language, numbered user stories, the agent delivery cycle with the board, acceptance by any team member and C4 architecture diagrams. The project's ADRs start at 020.
 
 ## Working on the template
 

@@ -1,10 +1,10 @@
 # ADR-013 · Describe the architecture with C4 diagrams in Mermaid, updated in the same PR
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 - **Deciders:** template owner
-- **Proposed by:** template owner
-- **Accepted by:** —
+- **Proposed by:** @rafasdoliveira
+- **Accepted by:** @rafasdoliveira, 2026-12-07
 - **Related:** ADR-001, ADR-002
 
 ## Context

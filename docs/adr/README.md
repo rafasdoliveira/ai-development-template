@@ -17,7 +17,7 @@ ADRs 001 to 019 are reserved for the template and apply to every project created
 | [007](ADR-007-stack-profiles-as-data.md)                                   | Describe each stack as data and generate each tool's rules with a script            | accepted |
 | [008](ADR-008-version-in-the-project-and-release-from-main.md)             | Read the version from the project file and publish the release when CI on main passes | accepted |
 | [009](ADR-009-english-as-the-template-language.md)                         | Write the template in English                                                       | accepted |
-| [010](ADR-010-numbered-user-stories-before-the-spec.md)                    | Record each need as a numbered user story (US-NNN) before its specs                 | proposed |
-| [011](ADR-011-choose-supervised-or-autonomous-agents-at-setup.md)          | Choose at setup whether the agents work supervised or autonomously                  | proposed |
-| [012](ADR-012-any-team-member-accepts-adrs-and-approves-specs.md)          | Let any team member accept ADRs and approve specs, the author included              | proposed |
-| [013](ADR-013-describe-the-architecture-with-c4-diagrams-in-mermaid.md)    | Describe the architecture with C4 diagrams in Mermaid, updated in the same PR       | proposed |
+| [010](ADR-010-numbered-user-stories-before-the-spec.md)                    | Record each need as a numbered user story (US-NNN) before its specs                 | accepted |
+| [011](ADR-011-choose-supervised-or-autonomous-agents-at-setup.md)          | Choose at setup whether the agents work supervised or autonomously                  | accepted |
+| [012](ADR-012-any-team-member-accepts-adrs-and-approves-specs.md)          | Let any team member accept ADRs and approve specs, the author included              | accepted |
+| [013](ADR-013-describe-the-architecture-with-c4-diagrams-in-mermaid.md)    | Describe the architecture with C4 diagrams in Mermaid, updated in the same PR       | accepted |

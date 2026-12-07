@@ -1,10 +1,10 @@
 # ADR-011 · Choose at setup whether the agents work supervised or autonomously
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 - **Deciders:** template owner
-- **Proposed by:** template owner
-- **Accepted by:** —
+- **Proposed by:** @rafasdoliveira
+- **Accepted by:** @rafasdoliveira, 2026-12-07
 - **Related:** ADR-003, ADR-005, ADR-006, ADR-010
 
 ## Context

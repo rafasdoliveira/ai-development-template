@@ -1,10 +1,10 @@
 # ADR-010 · Record each need as a numbered user story (US-NNN) before its specs
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 - **Deciders:** template owner
-- **Proposed by:** template owner
-- **Accepted by:** —
+- **Proposed by:** @rafasdoliveira
+- **Accepted by:** @rafasdoliveira, 2026-12-07
 - **Related:** ADR-001, ADR-004, ADR-011
 
 ## Context
