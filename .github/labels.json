@@ -12,6 +12,7 @@
   { "name": "revert", "color": "b60205", "description": "Undoes an earlier change" },
   { "name": "breaking", "color": "d93f0b", "description": "Breaks compatibility (title with !)" },
   { "name": "spec", "color": "0e8a16", "description": "Approved spec or issue created from it" },
+  { "name": "user-story", "color": "fef2c0", "description": "User story (US-NNN), the origin of one or more specs" },
   { "name": "hotfix", "color": "e11d21", "description": "Urgent fix branched from main" },
   { "name": "release", "color": "ededed", "description": "PR from develop to main with the version" },
   { "name": "agent", "color": "c5def5", "description": "Opened by an AI agent" },

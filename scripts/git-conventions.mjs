@@ -120,6 +120,29 @@ export function checkTarget(base, source) {
   )
 }
 
+// git hands pre-push one line per ref: "<local ref> <local sha> <remote ref> <remote sha>".
+// main only receives code through the PR from develop or hotfix/* (ADR-011), and the
+// permanent branches are not deleted by a push.
+const EMPTY_SHA = /^0+$/
+
+export function checkPush(input) {
+  for (const line of input.split(/\r?\n/)) {
+    const [, localSha, remoteRef] = line.trim().split(/\s+/)
+    if (remoteRef === undefined) continue
+    const branch = remoteRef.replace(/^refs\/heads\//, '')
+    if (EMPTY_SHA.test(localSha) && PERMANENT_BRANCHES.has(branch)) {
+      return fail(`The ${branch} branch is not deleted by a push.`)
+    }
+    if (branch === PRODUCTION_BRANCH) {
+      return fail(
+        `Pushing straight to ${PRODUCTION_BRANCH} is forbidden: it only receives the PR from ` +
+          `${WORK_BRANCH} or hotfix/*.`,
+      )
+    }
+  }
+  return ok()
+}
+
 export function checkSpecPr(source, title, files) {
   const fromBranch = SPEC_BRANCH.exec(source)?.groups.number
   const fromTitle = SPEC_TITLE.exec(title)?.groups.number
@@ -196,6 +219,13 @@ function main() {
     // Detached HEAD (rebase, bisect): there is no branch to check
     if (name === 'HEAD') return
     return report('Branch name', name, checkBranch(name))
+  }
+  if (command === 'push' && args.length === 0) {
+    const result = checkPush(readFileSync(0, 'utf8'))
+    if (result.ok) return
+    process.stderr.write(`Push rejected. ${result.error}\nSee ADR-011 and "Workflow" in AGENTS.md.
+`)
+    process.exit(1)
   }
   if (command === 'commit' && args.length === 1) {
     const message = readFileSync(args[0], 'utf8')

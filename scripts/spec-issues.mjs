@@ -3,11 +3,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { callApi, githubEnvironment, listAll } from './github.mjs'
+import { STORY_LABEL, storyIssue } from './user-stories.mjs'
 
-// Creates the issue of each approved spec that reaches develop (ADR-004). Runs in the
-// spec-issues.yml workflow; the spec format is the one in docs/templates/spec.md.
+// Creates the issue of each approved spec that reaches develop (ADR-004) and links it as a
+// sub-issue of the user story the spec comes from (ADR-010). Runs in the spec-issues.yml
+// workflow; the spec format is the one in docs/templates/spec.md.
 const SPEC_FILE = /^SPEC-\d{3,}-[a-z0-9-]+\.md$/
 const SPEC_TYPES = new Set(['feat', 'fix'])
+// "US-007 (#42)": the story number and its issue
+const STORY_FIELD = /^(?<id>US-\d{3,}) \(#(?<issue>\d+)\)$/
 
 function field(text, label) {
   const line = new RegExp(String.raw`^- \*\*${label}:\*\*[ \t]*(.*)$`, 'm').exec(text)
@@ -33,6 +37,7 @@ export function readSpec(text, file) {
     file,
     status: field(text, 'Status').toLowerCase(),
     issue: /^#(\d+)$/.exec(field(text, 'Issue'))?.[1] ?? null,
+    story: STORY_FIELD.exec(field(text, 'User story'))?.groups ?? null,
     type: field(text, 'Type'),
     area: field(text, 'Area'),
     source: field(text, 'Source'),
@@ -62,6 +67,7 @@ export function issueBody(spec, specUrl) {
     '## Context',
     '',
     `- **Spec:** [${spec.id}](${specUrl}), in \`${spec.file}\``,
+    `- **User story:** ${spec.story.id} (#${spec.story.issue})`,
     `- **Area:** ${spec.area || '—'}`,
     `- **Source:** ${spec.source || '—'}`,
     `- **ADRs:** ${spec.adrs || '—'}`,
@@ -100,6 +106,18 @@ export function evaluateSpecs(specs, issues, baseUrl) {
       warnings.push(`${spec.id} created no issue: its Type is "${spec.type}", and must be feat or fix.`)
       continue
     }
+    if (spec.story === null) {
+      warnings.push(`${spec.id} created no issue: the User story field must be "US-NNN (#N)".`)
+      continue
+    }
+    const storyNumber = storyIssue(issues.filter(isStory), spec.story.id)
+    if (String(storyNumber) !== spec.story.issue) {
+      const actual = storyNumber === null ? 'no user story has that number' : `it is #${storyNumber}`
+      warnings.push(
+        `${spec.id} created no issue: ${spec.story.id} is not issue #${spec.story.issue} (${actual}).`,
+      )
+      continue
+    }
     if (spec.criteria.length === 0) {
       warnings.push(`${spec.id} created no issue: the spec has no "- **AC-N** · ..." criteria.`)
       continue
@@ -110,10 +128,16 @@ export function evaluateSpecs(specs, issues, baseUrl) {
       title: issueTitle(spec),
       body: issueBody(spec, `${baseUrl}/${spec.file}`),
       labels: [spec.type, 'spec'],
+      story: spec.story.issue,
     })
   }
 
   return { pending, warnings }
+}
+
+// The API gives labels as objects; tests may give plain names
+function isStory({ labels = [] }) {
+  return labels.some((label) => (label.name ?? label) === STORY_LABEL)
 }
 
 export function readSpecFolder(folder) {
@@ -127,7 +151,7 @@ export function readSpecFolder(folder) {
 // Open and closed (the API list includes PRs, which do not get in the way of the search)
 async function listIssues(repository, token) {
   const issues = await listAll(`/repos/${repository}/issues?state=all`, token)
-  return issues.map(({ number, body }) => ({ number, body }))
+  return issues.map(({ number, title, body, labels }) => ({ number, title, body, labels }))
 }
 
 async function createIssue(repository, token, { title, body, labels }) {
@@ -135,7 +159,15 @@ async function createIssue(repository, token, { title, body, labels }) {
     method: 'POST',
     body: JSON.stringify({ title, body, labels }),
   })
-  return created.number
+  return created
+}
+
+// The sub-issues API takes the child issue's internal id, not its number
+async function linkToStory(repository, token, story, issueId) {
+  await callApi(`/repos/${repository}/issues/${story}/sub_issues`, token, {
+    method: 'POST',
+    body: JSON.stringify({ sub_issue_id: issueId }),
+  })
 }
 
 async function main() {
@@ -159,8 +191,16 @@ async function main() {
       process.stdout.write(`${item.id}: would create "${item.title}"\n${item.body}\n\n`)
       continue
     }
-    const number = await createIssue(repository, token, item)
+    const created = await createIssue(repository, token, item)
+    const number = created.number
     process.stdout.write(`${item.id}: issue #${number} created ("${item.title}")\n`)
+    try {
+      await linkToStory(repository, token, item.story, created.id)
+      process.stdout.write(`${item.id}: #${number} is a sub-issue of user story #${item.story}\n`)
+    } catch (error) {
+      // The issue exists now: failing here would make the next run try to create it again
+      process.stdout.write(`${item.id}: could not link #${number} to #${item.story}: ${error.message}\n`)
+    }
   }
 }
 

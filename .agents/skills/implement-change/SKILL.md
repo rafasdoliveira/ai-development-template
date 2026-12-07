@@ -15,8 +15,9 @@ Before changing any file, make sure the task has its issue and branch, following
 
 - If you are already on a `<N>-<slug>` branch tied to the task's issue, go ahead and keep the number `<N>`.
 - Otherwise, look for the issue (`gh issue list --state open --search ...`). If the user cited a number, check it with `gh issue view <N>`.
-- Without an issue, propose a title, type and acceptance criteria following `AGENTS.md` and create it with `gh issue create` (the command asks for confirmation). Then create the branch with `gh issue develop <N> --base develop --name <N>-<slug> --checkout`.
-- If `gh` is not installed or authenticated, or the user prefers not to create the issue now, do not block the task: say so and go on; note in the final summary that the issue and branch are pending.
+- Without an issue, write the title, type and acceptance criteria following `AGENTS.md` and create it with `gh issue create`. Then create the branch with `gh issue develop <N> --base develop --name <N>-<slug> --checkout`.
+- Move the issue to "in-progress" on the board: `node scripts/board.mjs move <N> in-progress --size <S> --iteration current --start today`, with `--priority <P>` if the owner gave it (size scale in "Board" in `AGENTS.md`).
+- If `gh` is not installed or authenticated (the board needs the `project` scope: `gh auth refresh -s project`), the board is not configured yet, or the user prefers not to create the issue now, do not block the task: say so and go on; note in the final summary what is pending (issue, branch, board, PR).
 - If the working tree has uncommitted changes from another task, warn before switching branches.
 
 ## 1. Understand before touching
@@ -68,8 +69,17 @@ End with a short summary containing:
 - What was changed and why (main files).
 - The verification result (what passed, what failed, what could not be run).
 - Decisions made on your own and points that deserve attention.
-- If the change altered architecture, structure or conventions, the part of `AGENTS.md` or `docs/agents/` updated in the same PR.
+- If the change altered architecture, structure or conventions, the part of `AGENTS.md`, `docs/agents/` or the C4 diagram in `docs/architecture/` updated in the same PR.
 - The task's issue (`#<N>`) and branch.
-- Next steps that depend on the user: commit, push and PR.
+- The link to the PR opened (autonomous) or the commands for the user (supervised).
 
-Only commit if the user asks, in the `<type>(#<N>): <description>` format and without `Co-Authored-By` or any other AI agent mark. Never push: give the user the commands from step 6 of the "Workflow" (`git push -u origin <branch>` and `gh pr create --base develop` with `Closes #<N>` in the body, following `.github/pull_request_template.md`), already filled in with the branch, the issue number and the summary. If there were relevant decisions, suggest recording them in a comment on the issue.
+With green verification, close the task (steps 5 and 6 of the "Workflow" in `AGENTS.md`), as the autonomy mode in `.agents/autonomy.json` allows (ADR-011). In **autonomous** mode, run these steps yourself:
+
+1. Commit in the `<type>(#<N>): <description>` format, without `Co-Authored-By` or any other AI agent mark.
+2. `git push -u origin <N>-<slug>` (never to `main`, never with `--force`).
+3. `gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>`, following `.github/pull_request_template.md`, with `Closes #<N>`.
+4. Relevant decisions go in a comment on the issue (`gh issue comment <N> --body-file <file>`).
+
+In **supervised** mode, stop before the commit: commit only if the user asks, and give the push and `gh pr create` commands above, already filled in, instead of running them.
+
+With failing verification, do not open the PR: report what failed. The merge is the owner's.

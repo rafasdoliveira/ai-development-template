@@ -13,14 +13,19 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `.claude/agents/`           | Subagents: `code-reviewer` and `test-writer`                                     |
 | `.claude/`, `.codex/`, `.gemini/`, `.geminiignore` | Permissions of each AI tool, equivalent to each other     |
 | `.githooks/`                | Git hooks (`commit-msg`, `pre-commit`, `pre-push`), enabled by `setup`           |
-| `.github/workflows/`        | CI, PR conventions, PR labels, label sync, spec issues and release               |
-| `.github/ISSUE_TEMPLATE/`   | Issue templates: `feature`, `bug` and `task`                                     |
+| `.github/workflows/`        | CI, PR conventions, PR labels, label sync, spec issues, user story numbers and release |
+| `.github/ISSUE_TEMPLATE/`   | Issue templates: `user-story`, `feature`, `bug` and `task`                       |
+| `.github/board.json`        | The GitHub Projects board: owner, number, columns and fields                     |
 | `.github/labels.json`       | Every repository label (name, color, description)                                |
-| `scripts/setup.mjs`         | Sets up the clone: hooks and the skills link                                     |
+| `scripts/setup.mjs`         | Sets up the clone: hooks, the skills link and, if not chosen yet, the autonomy mode |
+| `scripts/autonomy.mjs`      | The autonomy modes (supervised, autonomous) and their rules in the three AI tools |
+| `.agents/autonomy.json`     | The autonomy mode the project chose (`null` until someone chooses)               |
 | `scripts/git-conventions.mjs` | Commit, branch, PR title and target rules                                      |
 | `scripts/block-secrets.mjs` | Blocks `.env`, keys and tokens in the commit                                     |
 | `scripts/labels.mjs`        | Automatic PR labels and `labels.json` sync                                       |
-| `scripts/spec-issues.mjs`   | Creates the issue of each approved spec                                          |
+| `scripts/spec-issues.mjs`   | Creates the issue of each approved spec, as a sub-issue of its user story        |
+| `scripts/user-stories.mjs`  | Next `US-NNN` and numbering of the user stories opened without one               |
+| `scripts/board.mjs`         | Moves issues on the board and fills in their fields                              |
 | `scripts/version.mjs`       | Reads the project version, checks it on the PR to `main` and publishes the release |
 | `VERSION`                   | The template version; in a project, delete it if the version lives in the manifest |
 | `scripts/github.mjs`        | GitHub API calls through `fetch`                                                 |
@@ -30,7 +35,7 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `scripts/apply-profile.mjs` | Applies a profile from `profiles/` to the AI tools, hooks, Dependabot and CI     |
 | `profiles/`                 | Stack profiles (`node`, `python`, `java`) and the template to create others      |
 | `.agents/permissions.json`  | Examples of the expected decision in the AI tools                                |
-| `docs/`                     | Specs, ADRs, postmortems, templates and these support documents                  |
+| `docs/`                     | Specs, architecture (C4), ADRs, postmortems, templates and these support documents |
 
 ## Project code
 

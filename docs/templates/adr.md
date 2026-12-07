@@ -5,6 +5,8 @@
 - **Status:** proposed | accepted | superseded by ADR-NNN | rejected
 - **Date:** YYYY-MM-DD
 - **Deciders:** <who decided>
+- **Proposed by:** <@login of who proposed it; if an agent wrote it, who asked>
+- **Accepted by:** — <!-- @login and date of who accepted: a team member, the author included (ADR-012) -->
 - **Related:** <SPEC-NNN, ADR-NNN, issues (#N, other-repository#N)>
 
 ## Context

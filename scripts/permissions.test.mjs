@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
@@ -11,13 +10,12 @@ import {
   globToRegex,
   listExamples,
   readCodexRules,
+  readExamples,
   readSettings,
 } from './permissions.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const repositoryExamples = JSON.parse(
-  readFileSync(new URL('../.agents/permissions.json', import.meta.url), 'utf8'),
-)
+const repositoryExamples = readExamples(ROOT)
 
 describe('globToRegex', () => {
   for (const [glob, filePath, expected] of [

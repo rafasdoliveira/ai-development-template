@@ -8,12 +8,8 @@
 # FORBIDDEN (deny)
 # =====================================================================
 
-prefix_rule(
-    pattern = ["git", "push"],
-    decision = "forbidden",
-    justification = "Push is forbidden. Give the user the command to run manually.",
-    match = ["git push", "git push origin main", "git push --force"],
-)
+# Push, commit, issues, PRs and the board depend on the autonomy mode (ADR-011): their rules
+# are in the "autonomy" block at the end of this file, written by node scripts/autonomy.mjs.
 
 prefix_rule(
     pattern = ["git", "reset", "--hard"],
@@ -65,26 +61,19 @@ prefix_rule(
 # =====================================================================
 
 prefix_rule(
-    pattern = ["git", "commit"],
+    pattern = ["gh", "issue", "close"],
     decision = "prompt",
-    justification = "Commit only when the user asks.",
-    match = ["git commit -F msg.txt"],
-)
-
-prefix_rule(
-    pattern = ["gh", "issue", ["create", "develop", "comment", "edit", "close"]],
-    decision = "prompt",
-    justification = "Creates or changes something on GitHub: confirm with the user.",
-    match = ["gh issue create --title x", "gh issue comment 1 --body-file x"],
+    justification = "An issue closes through its PR (Closes #N): closing by hand only with the user.",
+    match = ["gh issue close 1"],
     not_match = ["gh issue list", "gh issue view 1"],
 )
 
 prefix_rule(
-    pattern = ["gh", "pr", ["create", "edit", "comment", "merge", "close"]],
+    pattern = ["gh", "pr", ["merge", "close"]],
     decision = "prompt",
-    justification = "Creates or changes something on GitHub: confirm with the user.",
-    match = ["gh pr create --base develop"],
-    not_match = ["gh pr view 1", "gh pr diff 1"],
+    justification = "Merging and closing a PR belong to people: confirm with the user.",
+    match = ["gh pr merge 3", "gh pr close 3"],
+    not_match = ["gh pr create --base develop", "gh pr view 1"],
 )
 
 prefix_rule(
@@ -149,3 +138,58 @@ prefix_rule(
 
 # FILL IN: allow the project's check commands here (lint, tests, build) and ask for
 # confirmation (decision = "prompt") for those that install packages, as in .claude/settings.json.
+
+# >>> autonomy: supervised
+# Written by node scripts/autonomy.mjs from the mode in .agents/autonomy.json (ADR-011).
+# Do not edit by hand: change the mode in scripts/autonomy.mjs.
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Supervised mode: the agent does not push. Give the user the command to run.",
+    match = ["git push", "git push -u origin 21-search", "git push --force"],
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Supervised mode: confirm the commit with the user.",
+    match = ["git commit -F msg.txt"],
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", ["create", "develop", "comment", "edit"]],
+    decision = "prompt",
+    justification = "Supervised mode: creates or changes something on GitHub, confirm with the user.",
+    match = ["gh issue create --title x", "gh issue comment 1 --body-file x"],
+    not_match = ["gh issue list", "gh issue view 1"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "edit", "comment", "ready"]],
+    decision = "prompt",
+    justification = "Supervised mode: creates or changes something on GitHub, confirm with the user.",
+    match = ["gh pr create --base develop", "gh pr ready 3"],
+    not_match = ["gh pr view 1", "gh pr diff 1"],
+)
+
+prefix_rule(
+    pattern = ["gh", "project", ["item-add", "item-edit"]],
+    decision = "prompt",
+    justification = "Supervised mode: moving a card changes the board, confirm with the user.",
+    match = ["gh project item-add 2 --owner x --url y"],
+)
+
+prefix_rule(
+    pattern = ["node", "scripts/board.mjs"],
+    decision = "prompt",
+    justification = "Supervised mode: moving a card changes the board, confirm with the user.",
+    match = ["node scripts/board.mjs move 12 in-progress"],
+)
+
+prefix_rule(
+    pattern = ["node", ["scripts/autonomy.mjs", "scripts/setup.mjs"]],
+    decision = "prompt",
+    justification = "Changes how much the agent does on its own: only a person decides.",
+    match = ["node scripts/autonomy.mjs autonomous", "node scripts/setup.mjs --autonomy autonomous"],
+)
+# <<< autonomy

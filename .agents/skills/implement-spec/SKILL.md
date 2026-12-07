@@ -14,7 +14,7 @@ description: Implements an approved spec from docs/specs/ criterion by criterion
 ## 1. Check that the spec can be implemented
 
 1. Read the whole spec.
-2. **Status** must be "approved". If it is "draft" or "in review", run the `review-spec` skill and show the result. Implement only if the verdict is "ready to approve" **and** the owner confirms the approval; then change the status to "approved".
+2. **Status** must be "approved". If it is "draft" or "in review", run the `review-spec` skill and show the result. Implement only if the verdict is "ready to approve" **and** a team member approves it (`docs/README.md`, "Team"; ADR-012): then change the status to "approved" and fill in **Approved by**.
 3. List the open questions in "Risks and questions" and the `AC-N` each one blocks. A blocked criterion is not implemented: it stays in the report as pending. Do not invent the answer.
 
 ## 2. Issue and branch
@@ -23,9 +23,10 @@ Follow steps 1 and 2 of the "Workflow" in `AGENTS.md`, with these details:
 
 - If the **Issue** field already has a number, check it with `gh issue view <N>` and use it.
 - Otherwise, look for the issue the `spec-issues.yml` workflow created when the approved spec reached `develop` (ADR-004): `gh issue list --state all --search "SPEC-NNN in:body"`. If the spec is not on `develop` yet, the normal path is the spec PR before the code (branch `spec/NNN-<slug>`, title `docs(spec-NNN): <description>`, `docs/` only): propose that PR to the user and stop.
-- Only with no issue at all and the spec already on `develop` (the workflow rejected the spec, and the reason is in its log), create it by hand (the command asks for confirmation): title `<type>: <spec title in lowercase>`, labels `<type>,spec,agent`, a body with `## Context` starting with `- **Spec:** SPEC-NNN, in <file path>`, `## What to do` summarizing the problem, `## Acceptance criteria` with each `AC-N` as a checklist and `## Out of scope` copied from the spec.
+- Only with no issue at all and the spec already on `develop` (the workflow rejected the spec, and the reason is in its log), fix what the log points out if it is the spec (e.g. the **User story** field) or create the issue by hand: title `<type>: <spec title in lowercase>`, labels `<type>,spec,agent`, a body with `## Context` starting with `- **Spec:** SPEC-NNN, in <file path>` and `- **User story:** US-NNN (#<story>)`, `## What to do` summarizing the problem, `## Acceptance criteria` with each `AC-N` as a checklist and `## Out of scope` copied from the spec. Link it as a sub-issue of the story: `gh api repos/{owner}/{repo}/issues/<story>/sub_issues -X POST -F sub_issue_id=<id>`, with the `<id>` from `gh api repos/{owner}/{repo}/issues/<N> --jq .id`.
 - Create the branch with `gh issue develop <N> --base develop --name <N>-<slug> --checkout`. If there are uncommitted changes from another task, warn first.
-- Fill in the spec's **Issue** field with `#<N>` and its row in `docs/specs/README.md`, and suggest the user commit `docs(#<N>): link SPEC-NNN to the issue` before the code.
+- Move the issue to "in-progress" on the board, with the story's priority and the size from the number of `AC-N` (scale in "Board" in `AGENTS.md`): `node scripts/board.mjs move <N> in-progress --priority <the story's> --size <S> --iteration current --start today`. The story is already there since its first spec.
+- Fill in the spec's **Issue** field with `#<N>` and its row in `docs/specs/README.md`, and commit `docs(#<N>): link SPEC-NNN to the issue` before the code (in supervised mode, propose the commit to the user).
 
 ## 3. Read the context
 
@@ -69,8 +70,9 @@ During implementation:
 3. Update the spec:
    - **Status:** "implemented" (or keep "approved" if a criterion is pending), also in `docs/specs/README.md`;
    - append an `## Implementation` section, with the branch and the `Criterion | Test | Status` table (✅ passed, ⏸ blocked by a question, 👁 manual check), plus notes on the manual check.
-4. Update `docs/agents/current-state.md` and `docs/agents/code-map.md` with what the delivery changed, briefly, pointing to the spec instead of repeating the criteria.
-5. Do not commit without being asked, and do not push.
+4. Update `docs/agents/current-state.md` and `docs/agents/code-map.md` with what the delivery changed, briefly, pointing to the spec instead of repeating the criteria, and the C4 diagram in `docs/architecture/` if a container, an external system or a relationship changed.
+5. Update the spec's line in the story's "Specs" section to "(implemented)" (`gh issue edit <story> --body-file <file>`).
+6. In **autonomous** mode (`.agents/autonomy.json`, ADR-011), commit (or several commits, one per step that makes sense on its own) in the `<type>(#<N>): <description>` format; in **supervised** mode, only if the user asks.
 
 ## Final report
 
@@ -87,4 +89,4 @@ During implementation:
 **Issue and branch:** #<N>, <N>-<slug>
 ```
 
-Then give the commands from step 6 of the "Workflow" in `AGENTS.md` (push and `gh pr create`), with the title `<type>(#<N>): <spec title>` and the body following the PR template, containing "Implements SPEC-NNN: AC-1, AC-2, ..." and `Closes #<N>`.
+Then follow step 6 of the "Workflow" in `AGENTS.md` (in supervised mode, give the commands to the user instead of running them): push the branch and `gh pr create`, with the title `<type>(#<N>): <spec title>` and the body following the PR template, containing "Implements SPEC-NNN: AC-1, AC-2, ...", `Closes #<N>` and, if this is the story's last spec (no other sub-issue of it open and no spec of it left to implement), `Closes #<story>`. End with the PR link; the merge is the owner's.

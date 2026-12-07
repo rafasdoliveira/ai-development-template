@@ -21,7 +21,8 @@ Only read and point out problems. Do not edit the spec or change its **Status**,
 ## Steps
 
 1. Read `docs/templates/spec.md` and the whole spec.
-2. **Header:** a number equal to the file's and free in `docs/specs/README.md`; status, owner, date, type (`feat` or `fix`, only one), area, source and related ADRs. A template value left unchosen (`feat | fix`) is a required fix.
+2. **Header:** a number equal to the file's and free in `docs/specs/README.md`; user story, status, owner, author, date, type (`feat` or `fix`, only one), area, source and related ADRs. A template value left unchosen (`feat | fix`) is a required fix.
+   - **User story:** `US-NNN (#N)`, and `gh issue view <N> --json title,labels` shows the `user-story` label and a title starting with that same `US-NNN`. Without a story, or with a pair that does not match, it is a blocker (ADR-010): the workflow will not create the implementation issue. Every story criterion this spec takes on is covered by an `AC-N`; what it leaves to another spec of the same story is in "Out of scope"; the spec does not ask for what the story does not, without saying why.
 3. **Problem:** talks about the problem, not the solution; says whose it is and how we know it exists.
 4. **Contracts and integrations:** every endpoint in the table exists with the cited method; what is missing is in "Pending on other teams".
 5. **Acceptance criteria**, one by one:
@@ -56,4 +57,4 @@ Only read and point out problems. Do not edit the spec or change its **Status**,
 - [x]/[ ] each item of the checklist at the end of the template
 ```
 
-Without blockers and with the checklist complete, the verdict is "ready to approve". In that case, state the next step: the owner changes the **Status** to "approved" (and the row in `docs/specs/README.md`), the spec reaches `develop` through its own PR (branch `spec/NNN-<slug>`, title `docs(spec-NNN): <description>`, `docs/` only), the `spec-issues.yml` workflow creates the issue, and the implementation follows with the `implement-spec` skill (ADR-004).
+Without blockers and with the checklist complete, the verdict is "ready to approve". In that case, state the next step: a team member approves it, who may be the author (ADR-012), and the **Status** becomes "approved" (with **Approved by**, the row in `docs/specs/README.md` and the line in the story's "Specs") in the spec PR (branch `spec/NNN-<slug>`, title `docs(spec-NNN): <description>`, `docs/` only); the owner merges it, the `spec-issues.yml` workflow creates the issue as a sub-issue of the story, and the implementation follows with the `implement-spec` skill (ADR-004, ADR-010).

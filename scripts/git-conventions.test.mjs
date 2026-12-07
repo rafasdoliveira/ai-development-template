@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import {
   checkBranch,
   checkCommitMessage,
+  checkPush,
   checkSpecPr,
   checkTarget,
   checkTitle,
@@ -193,6 +194,42 @@ describe('checkSpecPr', () => {
     // Assert
     assert.equal(result.ok, false)
   })
+})
+
+describe('checkPush', () => {
+  const SHA = 'a'.repeat(40)
+  const EMPTY = '0'.repeat(40)
+  const line = (local, sha, remote) => `${local} ${sha} ${remote} ${SHA}\n`
+
+  for (const [description, input] of [
+    ['an issue branch', line('refs/heads/21-search', SHA, 'refs/heads/21-search')],
+    ['develop', line('refs/heads/develop', SHA, 'refs/heads/develop')],
+    ['a spec branch', line('refs/heads/spec/003-search', SHA, 'refs/heads/spec/003-search')],
+    ['empty input', ''],
+  ]) {
+    it(`accepts a push of ${description}`, () => {
+      // Act
+      const result = checkPush(input)
+
+      // Assert
+      assert.equal(result.ok, true)
+    })
+  }
+
+  for (const [description, input] of [
+    ['straight to main', line('refs/heads/main', SHA, 'refs/heads/main')],
+    ['from another branch to main', line('refs/heads/21-search', SHA, 'refs/heads/main')],
+    ['with Windows line endings', line('refs/heads/main', SHA, 'refs/heads/main').replace('\n', '\r\n')],
+    ['that deletes develop', line('(delete)', EMPTY, 'refs/heads/develop')],
+  ]) {
+    it(`rejects a push ${description}`, () => {
+      // Act
+      const result = checkPush(input)
+
+      // Assert
+      assert.equal(result.ok, false)
+    })
+  }
 })
 
 describe('checkCommitMessage', () => {

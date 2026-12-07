@@ -1,0 +1,55 @@
+name: User story
+description: A user's need, before the spec (US-NNN)
+title: 'US-NNN: '
+labels: [user-story]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title in the `US-NNN: <summary>` format, lowercase and without a final period. Leave
+        `US-NNN` as is: the `user-stories.yml` workflow puts the next free number in its place.
+        The story says **who** needs **what** and **why**, in business language; the detailed
+        rules go in the spec (or specs) that come from it (`docs/specs/`, **User story** field).
+        Flow in `docs/README.md` (ADR-010). Guidance for each section and the checklist before
+        creating it (INVEST): `docs/templates/user-story.md`.
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: One sentence in the "As a <role>, I want <action>, so that <benefit>" format.
+      value: |
+        As a <role>, I want <action>, so that <benefit>.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: How we know the need exists (request, conversation, data) and what exists today.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: What the user must be able to do, as a checklist. The spec details each one as AC-N.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: specs
+    attributes:
+      label: Specs
+      description: Filled in as the specs are written; a story may have more than one.
+      value: |
+        - (none yet)
+    validations:
+      required: false
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What looks like part of it and does not go in this story.
+    validations:
+      required: false

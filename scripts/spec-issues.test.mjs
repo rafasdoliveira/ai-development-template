@@ -5,12 +5,22 @@ import { evaluateSpecs, issueTitle, readSpec, specIssue } from './spec-issues.mj
 
 const BASE_URL = 'https://github.com/organization/repository/blob/develop'
 
-function specText({ status = 'approved', issue = '—', type = 'feat', criteria = true } = {}) {
+// The story the example spec comes from, as the issues API lists it
+const STORY = { number: 42, title: 'US-003: export the sales', body: '', labels: [{ name: 'user-story' }] }
+
+function specText({
+  status = 'approved',
+  issue = '—',
+  story = 'US-003 (#42)',
+  type = 'feat',
+  criteria = true,
+} = {}) {
   return [
     '# SPEC-007 · Export sales as CSV',
     '',
     `- **Status:** ${status}`,
     '- **Owner:** sales team',
+    `- **User story:** ${story} <!-- template comment -->`,
     `- **Issue:** ${issue} <!-- template comment -->`,
     `- **Type:** ${type}`,
     '- **Area:** sales',
@@ -53,6 +63,7 @@ describe('readSpec', () => {
     assert.equal(spec.id, 'SPEC-007')
     assert.equal(spec.status, 'approved')
     assert.equal(spec.issue, null)
+    assert.deepEqual({ ...spec.story }, { id: 'US-003', issue: '42' })
     assert.equal(spec.area, 'sales')
     assert.deepEqual(spec.criteria, [
       '- [ ] **AC-1** · Given an event with sales, when I export, then I download sales.csv.',
@@ -106,15 +117,17 @@ describe('specIssue', () => {
 })
 
 describe('evaluateSpecs', () => {
-  it('creates the issue of an approved spec without one', () => {
+  it('creates the issue of an approved spec without one, under its user story', () => {
     // Act
-    const { pending } = evaluateSpecs([readExample()], [], BASE_URL)
+    const { pending } = evaluateSpecs([readExample()], [STORY], BASE_URL)
 
     // Assert
     assert.equal(pending.length, 1)
     assert.equal(pending[0].title, 'feat: export sales as CSV')
     assert.deepEqual(pending[0].labels, ['feat', 'spec'])
+    assert.equal(pending[0].story, '42')
     assert.match(pending[0].body, /\*\*Spec:\*\* \[SPEC-007\]/)
+    assert.match(pending[0].body, /\*\*User story:\*\* US-003 \(#42\)/)
     assert.match(pending[0].body, /- \[ \] \*\*AC-2\*\*/)
   })
 
@@ -131,10 +144,15 @@ describe('evaluateSpecs', () => {
     })
   }
 
+  const marked = { number: 5, title: 'feat: export', body: '**Spec:** SPEC-007', labels: [] }
   for (const [description, options, issues] of [
-    ['that already has an issue with the mark', {}, [{ number: 5, body: '**Spec:** SPEC-007' }]],
-    ['with a type other than feat and fix', { type: 'refactor' }, []],
-    ['without criteria', { criteria: false }, []],
+    ['that already has an issue with the mark', {}, [STORY, marked]],
+    ['with a type other than feat and fix', { type: 'refactor' }, [STORY]],
+    ['without a user story', { story: '—' }, [STORY]],
+    ['with the story number only', { story: 'US-003' }, [STORY]],
+    ['whose story number is another issue', { story: 'US-003 (#41)' }, [STORY]],
+    ['whose story does not exist', {}, []],
+    ['without criteria', { criteria: false }, [STORY]],
   ]) {
     it(`warns and creates no issue for a spec ${description}`, () => {
       // Act
