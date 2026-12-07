@@ -4,7 +4,10 @@
 
 - **Status:** draft | in review | approved | implemented
 - **Owner:** <who decides about this feature>
+- **Author:** <@login of who wrote it; if an agent wrote it, who asked>
+- **Approved by:** — <!-- @login and date of who approved: a team member, the author included (ADR-012) -->
 - **Date:** YYYY-MM-DD
+- **User story:** US-NNN (#N) <!-- the user story (user-story label) this spec comes from; without one, create it first with the write-user-story skill -->
 - **Issue:** — <!-- created by the spec-issues.yml workflow when the approved spec reaches develop; the implement-spec skill fills it in here: #number -->
 - **Type:** feat | fix <!-- pick one -->
 - **Area:** <part of the system affected: module, feature, app or package>
@@ -49,6 +52,7 @@ One criterion per behavior, in the Given / When / Then format, with the observab
 
 Checklist before approving (or run the `review-spec` skill):
 
+- [ ] The **User story** field points to the story (`US-NNN (#N)`), and every story criterion this spec takes on is covered by an `AC-N`; the ones left to another spec of the same story are listed in "Out of scope"
 - [ ] Every criterion becomes an automated test without interpretation
 - [ ] There is at least one error case (rejection, no permission, invalid data) and one edge case (empty list, limit, time zone, narrow screen)
 - [ ] Every endpoint or integration cited exists in the contract, or is in "Pending on other teams"

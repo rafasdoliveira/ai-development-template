@@ -36,13 +36,21 @@ If there is a profile for the stack in `profiles/` (`node scripts/apply-profile.
 
 These files ask for confirmation before editing: show the diff to the owner.
 
-## 4. Support documents
+## 4. Autonomy, board and team
 
+- **Autonomy (ADR-011):** `.agents/autonomy.json` says whether the agents work `supervised` or `autonomous`. If `"mode"` is still `null`, tell the owner to choose it by running `node scripts/setup.mjs` in their terminal (it asks) or `node scripts/setup.mjs --autonomy <mode>`. Never choose or change it yourself.
+
+- **Board (ADR-011):** ask the owner for the GitHub Projects board (owner and number, from its URL: `github.com/users/<owner>/projects/<number>` or `github.com/orgs/<owner>/projects/<number>`) and fill in `owner` and `number` in `.github/board.json`. With `gh auth refresh -s project` done, `node scripts/board.mjs fields` lists the columns and fields the board has: adjust the names in `columns` and `fields` to match them. Without a board, leave `.github/board.json` as it is and list it as pending.
+- **Team (ADR-012):** fill in the "Team" table in `docs/README.md` with the people who accept ADRs and approve specs and their GitHub logins; with only the owner, one row.
+
+## 5. Support documents
+
+- `docs/architecture/`: with code, create `c1-context.md` and `c2-containers.md` from `docs/templates/c4.md` with what the code shows (ADR-013), and add them to the table in `docs/architecture/README.md`.
 - `docs/agents/code-map.md`: the "Project code" table, one row per relevant file or folder.
 - `docs/agents/current-state.md`: what is half done, mocked or different from what was agreed, if anything.
 - Architecture decisions that already exist and are not written down (e.g. why that database, why a monorepo): propose ADRs starting at 020 (001 to 019 belong to the template) with the `record-decision` skill, with status "proposed", for the owner to accept.
 
-## 5. Check
+## 6. Check
 
 - `git grep -n "FILL IN"` returns nothing (or only what the owner decided to leave for later, listed in the summary).
 - `node --test "scripts/*.test.mjs"`, `node scripts/labels.mjs validate`, `node scripts/permissions.mjs` and `node scripts/check-docs.mjs` pass.

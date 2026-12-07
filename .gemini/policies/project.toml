@@ -13,12 +13,8 @@
 # DENY
 # =====================================================================
 
-[[rule]]
-toolName = "run_shell_command"
-commandPrefix = "git push"
-decision = "deny"
-priority = 900
-denyMessage = "Push is forbidden. Give the user the command to run manually."
+# Push, commit, issues, PRs and the board depend on the autonomy mode (ADR-011): their rules
+# are in the "autonomy" block at the end of this file, written by node scripts/autonomy.mjs.
 
 [[rule]]
 toolName = "run_shell_command"
@@ -56,13 +52,7 @@ denyMessage = ".env files, keys and logs/ may not be read or changed."
 
 [[rule]]
 toolName = "run_shell_command"
-commandPrefix = "git commit"
-decision = "ask_user"
-priority = 500
-
-[[rule]]
-toolName = "run_shell_command"
-commandRegex = '^gh\s+(issue\s+(create|develop|comment|edit|close)|pr\s+(create|edit|comment|merge|close)|(label|release|repo|workflow)\s+(create|edit|run|delete))\b'
+commandRegex = '^gh\s+(issue\s+close|pr\s+(merge|close)|(label|release|repo|workflow)\s+(create|edit|run|delete))\b'
 decision = "ask_user"
 priority = 500
 
@@ -90,3 +80,26 @@ priority = 100
 
 # FILL IN: allow the project's check commands here (lint, tests, build) and ask for
 # confirmation (ask_user) for those that install packages, as in .claude/settings.json.
+
+# >>> autonomy: supervised
+# Written by node scripts/autonomy.mjs from the mode in .agents/autonomy.json (ADR-011).
+# Do not edit by hand: change the mode in scripts/autonomy.mjs.
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git push"
+decision = "deny"
+priority = 900
+denyMessage = "Supervised mode: the agent does not push. Give the user the command to run."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/board\.mjs)\b'
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^node\s+scripts/(autonomy\.mjs|setup\.mjs\s+--autonomy)\b'
+decision = "ask_user"
+priority = 500
+# <<< autonomy

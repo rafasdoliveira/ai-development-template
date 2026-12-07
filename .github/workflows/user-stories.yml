@@ -1,0 +1,38 @@
+# Numbers the user stories (ADR-010). An issue with the user-story label whose title is not
+# "US-NNN: <summary>" gets the next free number, in the order the stories were opened; a repeated
+# number goes to the run log. Rules in scripts/user-stories.mjs; the flow, in docs/README.md.
+# The title change made here does not trigger the workflow again (GITHUB_TOKEN events don't).
+name: User stories
+
+on:
+  issues:
+    types: [opened, edited, labeled, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: user-stories
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  number:
+    name: Number the user stories
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'user-story')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Number the stories without US-NNN
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/user-stories.mjs number --apply

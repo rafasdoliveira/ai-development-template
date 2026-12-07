@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { effectiveMode, modeExamples } from './autonomy.mjs'
 import { readToml } from './toml.mjs'
 
 // Checks that Claude Code, Codex and Gemini CLI make the same decision for the examples in
@@ -231,9 +232,26 @@ export function checkPermissions(settings, examples) {
   return mismatches
 }
 
+// The base examples plus the ones of the autonomy mode in use (ADR-011)
+export function mergeExamples(base, extra) {
+  const merged = structuredClone(base)
+  for (const [key, decisions] of Object.entries(extra)) {
+    merged[key] ??= {}
+    for (const [decision, values] of Object.entries(decisions)) {
+      merged[key][decision] = [...(merged[key][decision] ?? []), ...values]
+    }
+  }
+  return merged
+}
+
+export function readExamples(root) {
+  const base = JSON.parse(readFileSync(path.join(root, EXAMPLES_FILE), 'utf8'))
+  return mergeExamples(base, modeExamples(effectiveMode(root)))
+}
+
 function main() {
   const root = process.cwd()
-  const examples = JSON.parse(readFileSync(path.join(root, EXAMPLES_FILE), 'utf8'))
+  const examples = readExamples(root)
   const mismatches = checkPermissions(readSettings(root), examples)
   const total = listExamples(examples).length
 

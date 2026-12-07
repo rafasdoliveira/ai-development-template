@@ -16,19 +16,21 @@ A new tool that does not read `AGENTS.md`: create the file it reads containing o
 
 ## Permissions
 
-The three versioned configurations are equivalent. What they do:
+The three versioned configurations are equivalent. Commit, push, issues, PRs and the board depend on the autonomy mode chosen at setup (`.agents/autonomy.json`, ADR-011; the table in "AI agents" in `AGENTS.md`); the rows below show the supervised mode, which also applies while no mode is chosen. What they do:
 
 | Action                                                                 | Decision     |
 | ---------------------------------------------------------------------- | ------------ |
 | Read or edit `.env*` (except `.env.example`), keys and `logs/`         | blocked      |
 | `git push`, `git reset --hard`, `git clean`, recursive removal         | blocked      |
-| `git commit`                                                           | asks first   |
+| `git commit`                                                           | asks first (allowed in autonomous mode) |
 | `gh` that creates or changes something (issue, PR, label, release, workflow) | asks first |
 | Editing `.github/`, `.githooks/` and the tool configurations           | asks first   |
 | `git status`, `diff`, `log`, `show`; `gh issue`/`pr` `list`, `view`, `diff`, `checks` | allowed |
 | `node --test` (script tests)                                           | allowed      |
 
-When you change a permission, change it in all three: `.claude/settings.json` (in both shells, `Bash(...)` and `PowerShell(...)`), `.codex/rules/default.rules` (and `.codex/config.toml`, for file reads) and `.gemini/policies/project.toml` (and `.gemini/settings.json` or `.geminiignore`). Then add an example to `.agents/permissions.json` and run `node scripts/permissions.mjs`.
+The rules that depend on the mode are not edited by hand: they live in `scripts/autonomy.mjs`, which writes them in the three tools (entries of `.claude/settings.json` and `.gemini/settings.json`, and the block between `# >>> autonomy` and `# <<< autonomy` in `.codex/rules/default.rules` and `.gemini/policies/project.toml`), together with the examples `node scripts/permissions.mjs` checks for each mode. To change a mode's rules, change it there, run `node scripts/autonomy.mjs <mode>` and commit the result.
+
+When you change any other permission, change it in all three: `.claude/settings.json` (in both shells, `Bash(...)` and `PowerShell(...)`), `.codex/rules/default.rules` (and `.codex/config.toml`, for file reads) and `.gemini/policies/project.toml` (and `.gemini/settings.json` or `.geminiignore`). Then add an example to `.agents/permissions.json` and run `node scripts/permissions.mjs`.
 
 ### How the check works
 
@@ -58,4 +60,4 @@ Particulars:
 | ------------ | ------------------------------------------------ |
 | `commit-msg` | `node scripts/git-conventions.mjs commit "$1"`   |
 | `pre-commit` | `node scripts/block-secrets.mjs --git`           |
-| `pre-push`   | `node scripts/git-conventions.mjs branch`        |
+| `pre-push`   | `node scripts/git-conventions.mjs branch` and `push` (no push to `main`, no deleting `develop`/`main`) |

@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict'
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 
-import { enableHooks, LINK, linkSkills, TARGET } from './setup.mjs'
+import { AUTONOMY_FILE, readMode } from './autonomy.mjs'
+import {
+  chooseAutonomy,
+  enableHooks,
+  LINK,
+  linkSkills,
+  parseAnswer,
+  readAutonomyFlag,
+  TARGET,
+} from './setup.mjs'
 
 let root
 
@@ -109,5 +119,111 @@ describe('enableHooks', () => {
 
     // Assert
     assert.equal(result.status, 'other')
+  })
+})
+
+describe('parseAnswer', () => {
+  for (const [answer, expected] of [
+    ['', 'supervised'],
+    ['1', 'supervised'],
+    [' S ', 'supervised'],
+    ['2', 'autonomous'],
+    ['auto', 'autonomous'],
+    ['autonomous', 'autonomous'],
+    ['3', null],
+    ['yes', null],
+  ]) {
+    it(`reads ${JSON.stringify(answer)} as ${expected}`, () => {
+      // Act
+      const mode = parseAnswer(answer)
+
+      // Assert
+      assert.equal(mode, expected)
+    })
+  }
+})
+
+describe('readAutonomyFlag', () => {
+  it('reads the mode after --autonomy', () => {
+    // Act
+    const flag = readAutonomyFlag(['--autonomy', 'autonomous'])
+
+    // Assert
+    assert.deepEqual(flag, { mode: 'autonomous' })
+  })
+
+  it('rejects --autonomy without a mode', () => {
+    // Act
+    const flag = readAutonomyFlag(['--autonomy'])
+
+    // Assert
+    assert.match(flag.error, /Missing the mode/)
+  })
+})
+
+describe('chooseAutonomy', () => {
+  const ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+  function copyTools() {
+    for (const item of ['.claude/settings.json', '.codex', '.gemini', '.geminiignore']) {
+      cpSync(path.join(ROOT, item), path.join(root, item), { recursive: true })
+    }
+    mkdirSync(path.join(root, '.agents'), { recursive: true })
+    writeFileSync(path.join(root, AUTONOMY_FILE), '{ "mode": null }\n')
+  }
+
+  it('asks until the answer is valid and applies the mode', async () => {
+    // Arrange
+    copyTools()
+    const answers = ['maybe', '2']
+    const questions = []
+    const ask = async (question) => {
+      questions.push(question)
+      return answers.shift()
+    }
+
+    // Act
+    const result = await chooseAutonomy(root, { ask })
+
+    // Assert
+    assert.equal(result.status, 'fixed')
+    assert.equal(questions.length, 2)
+    assert.equal(readMode(root), 'autonomous')
+  })
+
+  it('does not ask without a terminal and leaves the choice open', async () => {
+    // Arrange
+    copyTools()
+
+    // Act
+    const result = await chooseAutonomy(root, { ask: null })
+
+    // Assert
+    assert.equal(result.status, 'pending')
+    assert.equal(readMode(root), null)
+  })
+
+  it('does not ask again once the project chose', async () => {
+    // Arrange
+    copyTools()
+    await chooseAutonomy(root, { mode: 'supervised' })
+    const ask = async () => assert.fail('asked again')
+
+    // Act
+    const result = await chooseAutonomy(root, { ask })
+
+    // Assert
+    assert.equal(result.status, 'ok')
+  })
+
+  it('rejects an unknown mode from the flag', async () => {
+    // Arrange
+    copyTools()
+
+    // Act
+    const result = await chooseAutonomy(root, { mode: 'full' })
+
+    // Assert
+    assert.equal(result.status, 'unknown')
   })
 })

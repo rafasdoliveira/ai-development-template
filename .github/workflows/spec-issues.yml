@@ -1,6 +1,7 @@
 # Creates the issue of each approved spec that reaches develop (ADR-004). A spec with "Status:
-# approved", no number in the Issue field and no issue (open or closed) with "**Spec:** SPEC-NNN"
-# in the body gets the issue "<type>: <title>", with the AC-N as a checklist. Rules in
+# approved", no number in the Issue field, a "User story: US-NNN (#N)" that matches the story's
+# issue and no issue (open or closed) with "**Spec:** SPEC-NNN" in the body gets the issue
+# "<type>: <title>", with the AC-N as a checklist, as a sub-issue of the story (ADR-010). Rules in
 # scripts/spec-issues.mjs; the flow, in docs/README.md.
 name: Spec issues
 

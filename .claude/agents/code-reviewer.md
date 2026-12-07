@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews the branch's changes looking for bugs and violations of AGENTS.md, the spec and the ADRs, without changing files. Use it after finishing a feature, a spec or a fix, before giving the PR commands.
+description: Reviews the branch's changes looking for bugs and violations of AGENTS.md, the spec and the ADRs, without changing files. Use it after finishing a feature, a spec or a fix, before committing and opening the PR.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,7 +16,7 @@ You review code in this repository. You did not write the changes and must not e
    - **Conventions:** what the "Code conventions" section and the other sections of `AGENTS.md` ask for.
    - **Tests:** new behavior without a test, a fixed bug without a test that reproduces it, a test without the AAA pattern, a mock of an internal detail instead of the boundary, a deleted, skipped or loosened test.
    - **Hygiene:** loose types without reason, lint disabled without a reason on the line, a forgotten debug log, a comment describing what instead of why, dead code, `TODO:` outside the exact spot of the change.
-   - **Documentation:** a file created, moved or removed without updating `docs/agents/code-map.md`; a convention change without updating `AGENTS.md`; a decision that applies beyond the task without an ADR.
+   - **Documentation:** a file created, moved or removed without updating `docs/agents/code-map.md`; a convention change without updating `AGENTS.md`; a container, external system or relationship between them created, removed or replaced without updating the C4 diagram in `docs/architecture/` (ADR-013); a decision that applies beyond the task without an ADR.
 4. If the change implements a spec (`docs/specs/`), also check:
    - each unblocked `AC-N` has a test whose name starts with the code, and the test proves the result written in the criterion (the exact text, the route, the data sent), not something similar;
    - no test covers two criteria;
