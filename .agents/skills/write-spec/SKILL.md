@@ -31,7 +31,7 @@ The spec says **what** the feature does, in criteria that become tests without i
    - every story criterion this spec takes on becomes one or more `AC-N`. What the story asks and this spec does not cover goes to "Out of scope", saying whether another spec of the same story takes it.
 5. **Out of scope:** at least one item, something that looks like part of it and does not go in now.
 6. If the spec requires a decision that applies beyond it (a new pattern, a workaround for a gap in another system, a rule that contradicts the specification), point out the ADR to write with the `record-decision` skill.
-7. Add the spec to the story's "Specs" section: `gh issue edit <story> --body-file <file>`, with the current body (`gh issue view <story> --json body --jq .body`) plus the line `- SPEC-NNN · <title> (draft)`, replacing `- (none yet)`.
+7. Add the spec to the story's "Specs" section: `node scripts/gh-write.mjs issue edit <story> --body-file <file>`, with the current body (`gh issue view <story> --json body --jq .body`) plus the line `- SPEC-NNN · <title> (draft)`, replacing `- (none yet)`.
 
 ## 3. Check
 
@@ -39,11 +39,11 @@ Run the `review-spec` skill on the spec and fix the blockers.
 
 ## 4. Open the spec PR
 
-The spec reaches `develop` in a `docs/`-only PR (ADR-004), which is where the team reviews it. In **supervised** mode (`.agents/autonomy.json`, ADR-011), propose the commit and give the user the push and `gh pr create` commands instead of running them:
+The spec reaches `develop` in a `docs/`-only PR (ADR-004), which is where the team reviews it. In **supervised** mode (`.agents/autonomy.json`, ADR-011), propose the commit and give the user the push and `node scripts/gh-write.mjs pr create` commands instead of running them:
 
 1. Work on the `spec/NNN-<slug>` branch, from an up-to-date `develop` (`git switch develop`, `git pull`, `git switch -c spec/NNN-<slug>`).
 2. Commit only the `docs/` files: `docs(spec-NNN): <description>`.
-3. `git push -u origin spec/NNN-<slug>` and `gh pr create --draft --base develop --title "docs(spec-NNN): <description>" --body-file <file>`. The body says `Refs #<story>` (not `Closes`: the story only closes with the implementation of its last spec), the review verdict and the open questions.
+3. `git push -u origin spec/NNN-<slug>` and `node scripts/gh-write.mjs pr create --draft --base develop --title "docs(spec-NNN): <description>" --body-file <file>`. The body says `Refs #<story>` (not `Closes`: the story only closes with the implementation of its last spec), the review verdict and the open questions.
 4. Do not change the **Status** to "approved" on your own. When a team member, who may be the author, approves the PR or says they approve (check the login with `gh api user --jq .login` against the list in `docs/README.md`, "Team" section; ADR-012), fill in **Approved by** with the login and the date, change the **Status** (in the spec, in `docs/specs/README.md` and in the story's "Specs" line), commit `docs(spec-NNN): approve the spec`, push and run `gh pr ready <PR>`. The merge is the owner's; with it, the workflow creates the implementation issue.
 
 ## Output

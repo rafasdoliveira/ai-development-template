@@ -68,9 +68,9 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs"]],
+    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs", "scripts/gh-write.mjs"]],
     decision = "prompt",
-    justification = "Supervised mode: moves a card or comments on the PR, confirm with the user.",
+    justification = "Supervised mode: writes on GitHub, confirm with the user.",
     match = ["node scripts/board.mjs move 12 in-progress", "node scripts/record-review.mjs 3 review.md"],
 )
 `
@@ -109,18 +109,35 @@ prefix_rule(
     match = ["git commit -F msg.txt", "git push -u origin 21-search", "git switch develop"],
 )
 
+# gh publishes any file given to --body-file, .env included: the texts go through gh-write.mjs
 prefix_rule(
-    pattern = ["gh", "issue", ["create", "develop", "comment", "edit"]],
-    decision = "allow",
-    justification = "Autonomous mode: the agent creates and updates issues and user stories.",
+    pattern = ["gh", "issue", ["create", "comment", "edit"]],
+    decision = "prompt",
+    justification = "Publishes any file. Use node scripts/gh-write.mjs issue <create|comment|edit>.",
     match = ["gh issue create --title x", "gh issue comment 1 --body-file x"],
+    not_match = ["gh issue develop 1"],
 )
 
 prefix_rule(
-    pattern = ["gh", "pr", ["create", "edit", "comment", "ready"]],
+    pattern = ["gh", "pr", ["create", "edit", "comment"]],
+    decision = "prompt",
+    justification = "Publishes any file. Use node scripts/gh-write.mjs pr <create|edit|comment>.",
+    match = ["gh pr create --base develop", "gh pr comment 3 --body-file x"],
+    not_match = ["gh pr ready 3"],
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", "develop"],
     decision = "allow",
-    justification = "Autonomous mode: the agent opens and updates the PR; the merge stays with people.",
-    match = ["gh pr create --base develop", "gh pr ready 3"],
+    justification = "Autonomous mode: the agent creates the branch of the issue.",
+    match = ["gh issue develop 1 --base develop"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "ready"],
+    decision = "allow",
+    justification = "Autonomous mode: the agent takes its PR out of draft; the merge stays with people.",
+    match = ["gh pr ready 3"],
 )
 
 prefix_rule(
@@ -131,9 +148,9 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", ["scripts/board.mjs", "scripts/user-stories.mjs", "scripts/record-review.mjs"]],
+    pattern = ["node", ["scripts/board.mjs", "scripts/user-stories.mjs", "scripts/record-review.mjs", "scripts/gh-write.mjs"]],
     decision = "allow",
-    justification = "Autonomous mode: the agent moves the cards, numbers the user stories and records its review.",
+    justification = "Autonomous mode: the agent moves the cards, numbers the user stories, records its review and writes issues and PRs.",
     match = ["node scripts/board.mjs move 12 in-progress", "node scripts/user-stories.mjs next"],
 )
 
@@ -164,7 +181,7 @@ denyMessage = "Supervised mode: the agent does not push. Give the user the comma
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review)\.mjs)\b'
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review|gh-write)\.mjs)\b'
 decision = "ask_user"
 priority = 500
 `
@@ -178,9 +195,16 @@ decision = "deny"
 priority = 900
 denyMessage = "Force push, deleting a remote branch and pushing straight to main are forbidden."
 
+# gh publishes any file given to --body-file, .env included: the texts go through gh-write.mjs
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+(add|commit|push|fetch|pull|switch)|gh\s+issue\s+(create|develop|comment|edit)|gh\s+pr\s+(create|edit|comment|ready)|gh\s+project\s+(view|field-list|item-list|item-add|item-edit)|node\s+scripts/(board|user-stories|record-review)\.mjs|gh\s+api\s+user)\b'
+commandRegex = '^gh\s+(issue\s+(create|comment|edit)|pr\s+(create|edit|comment))\b'
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^(git\s+(add|commit|push|fetch|pull|switch)|gh\s+issue\s+develop|gh\s+pr\s+ready|gh\s+project\s+(view|field-list|item-list|item-add|item-edit)|node\s+scripts/(board|user-stories|record-review|gh-write)\.mjs|gh\s+api\s+user)\b'
 decision = "allow"
 priority = 100
 `
@@ -212,6 +236,7 @@ export const MODES = {
         'gh project item-edit *',
         'node scripts/board.mjs *',
         'node scripts/record-review.mjs *',
+        'node scripts/gh-write.mjs *',
         ...MODE_CHANGE,
       ],
       allow: [],
@@ -228,6 +253,7 @@ export const MODES = {
         'gh issue comment 1 --body-file body.md',
         'gh pr create --base develop --body-file body.md',
         'gh pr ready 3',
+        'node scripts/gh-write.mjs pr create --base develop --body-file body.md',
         'gh project item-edit --id x --project-id y',
         'node scripts/board.mjs move 12 in-progress',
         'node scripts/record-review.mjs 3 review.md',
@@ -258,7 +284,16 @@ export const MODES = {
         'git push * HEAD:main',
         'git push * +*',
       ],
-      ask: [...MODE_CHANGE],
+      ask: [
+        // gh publishes any file given to --body-file, .env included: the texts go through gh-write.mjs
+        'gh issue create *',
+        'gh issue comment *',
+        'gh issue edit *',
+        'gh pr create *',
+        'gh pr edit *',
+        'gh pr comment *',
+        ...MODE_CHANGE,
+      ],
       allow: [
         'git add *',
         'git commit *',
@@ -269,13 +304,7 @@ export const MODES = {
         'git pull',
         'git pull *',
         'git switch *',
-        'gh issue create *',
         'gh issue develop *',
-        'gh issue comment *',
-        'gh issue edit *',
-        'gh pr create *',
-        'gh pr edit *',
-        'gh pr comment *',
         'gh pr ready *',
         'gh project view *',
         'gh project field-list *',
@@ -284,6 +313,7 @@ export const MODES = {
         'gh project item-edit *',
         'node scripts/board.mjs *',
         'node scripts/record-review.mjs *',
+        'node scripts/gh-write.mjs *',
         'node scripts/user-stories.mjs next',
         'gh api user --jq .login',
       ],
@@ -300,7 +330,16 @@ export const MODES = {
         'git push -u origin main',
         'git push origin HEAD:main',
       ],
-      ask: ['node scripts/autonomy.mjs supervised', 'node scripts/setup.mjs --autonomy supervised'],
+      ask: [
+        'gh issue create --title x --body-file .env',
+        'gh issue comment 1 --body-file .env',
+        'gh issue edit 1 -F .env',
+        'gh pr create --base develop --body-file .env',
+        'gh pr edit 3 --body-file .env',
+        'gh pr comment 3 --body-file .env',
+        'node scripts/autonomy.mjs supervised',
+        'node scripts/setup.mjs --autonomy supervised',
+      ],
       allow: [
         'git add scripts/board.mjs',
         'git commit -F message.txt',
@@ -309,12 +348,10 @@ export const MODES = {
         'git fetch origin',
         'git pull',
         'git switch develop',
-        'gh issue create --title x --body-file body.md',
         'gh issue develop 1 --base develop --name 1-x --checkout',
-        'gh issue comment 1 --body-file body.md',
-        'gh issue edit 1 --body-file body.md',
-        'gh pr create --base develop --body-file body.md',
         'gh pr ready 3',
+        'node scripts/gh-write.mjs issue create --title x --body-file body.md',
+        'node scripts/gh-write.mjs pr comment 3 --body-file body.md',
         'gh project item-add 2 --owner x --url y',
         'node scripts/board.mjs move 12 in-progress',
         'node scripts/record-review.mjs 3 review.md',

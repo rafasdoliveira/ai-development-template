@@ -100,7 +100,7 @@ denyMessage = "Supervised mode: the agent does not push. Give the user the comma
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review)\.mjs)\b'
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review|gh-write)\.mjs)\b'
 decision = "ask_user"
 priority = 500
 

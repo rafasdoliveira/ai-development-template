@@ -38,7 +38,7 @@ Dependabot and release PRs are left out of all of them.
 
 When a project has to fix a file that came from the template (`scripts/`, `.githooks/`, `.github/`, `.agents/`), other than filling it in or adapting it to the stack:
 
-1. Put the `template` label on the PR (`gh pr edit <N> --add-label template`), which is what this indicator counts
+1. Put the `template` label on the PR (`node scripts/gh-write.mjs pr edit <N> --add-label template`), which is what this indicator counts
 2. Open an issue in the template repository with the defect, without data from the project, so the fix reaches the others
 
 PRs from before the label existed are only counted if someone adds it to them.

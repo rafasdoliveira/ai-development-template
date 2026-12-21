@@ -270,6 +270,8 @@
       "PowerShell(node scripts/board.mjs *)",
       "Bash(node scripts/record-review.mjs *)",
       "PowerShell(node scripts/record-review.mjs *)",
+      "Bash(node scripts/gh-write.mjs *)",
+      "PowerShell(node scripts/gh-write.mjs *)",
       "Bash(node scripts/autonomy.mjs *)",
       "PowerShell(node scripts/autonomy.mjs *)",
       "Bash(node scripts/setup.mjs --autonomy *)",

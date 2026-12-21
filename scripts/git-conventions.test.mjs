@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import {
   checkBranch,
   checkCommitMessage,
+  checkMessageSecrets,
   checkPush,
   checkSpecPr,
   checkTarget,
@@ -275,6 +276,35 @@ describe('checkCommitMessage', () => {
 
     // Act
     const result = checkCommitMessage(message)
+
+    // Assert
+    assert.equal(result.ok, true)
+  })
+})
+
+describe('checkMessageSecrets', () => {
+  // Built in parts so the pre-commit hook does not block this file
+  const token = ['gh', 'p_', 'a'.repeat(36)].join('')
+
+  for (const [message, reason] of [
+    [`fix(#21): search\n\n${token}\n`, 'a known token'],
+    [`fix(#21): search\n\n# ${token}\n`, 'a known token in a # line, which git commit -F keeps'],
+    ['fix(#21): search\n\nDATABASE_URL=postgres://localhost\n', 'a line of a .env'],
+    ['fix(#21): search\r\n\r\nexport API_KEY="x"\r\n', 'an exported line of a .env'],
+  ]) {
+    it(`rejects ${reason}`, () => {
+      // Act
+      const result = checkMessageSecrets(message)
+
+      // Assert
+      assert.equal(result.ok, false)
+      assert.doesNotMatch(result.error, /ghp_|postgres/)
+    })
+  }
+
+  it('accepts a variable cited in the middle of a sentence', () => {
+    // Act
+    const result = checkMessageSecrets('fix(#21): search\n\n- run with NODE_ENV=test in ci\n')
 
     // Assert
     assert.equal(result.ok, true)

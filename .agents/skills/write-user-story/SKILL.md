@@ -33,7 +33,7 @@ In **supervised** mode (`.agents/autonomy.json`, ADR-011), the tools ask for con
 
 1. Get the next number: `node scripts/user-stories.mjs next` (e.g. `US-008`).
 2. Create the issue with the filled-in file:
-   `gh issue create --title "US-NNN: <summary>" --label "user-story,agent" --body-file <file>`
+   `node scripts/gh-write.mjs issue create --title "US-NNN: <summary>" --label "user-story,agent" --body-file <file>`
    If `next` cannot run (no `gh`), create it with the title `US-NNN: <summary>` as is: the `user-stories.yml` workflow puts the number in. Check the final title with `gh issue view <N> --json title`.
 3. Put the story on the board, in the "todo" column, with the owner's priority and the size estimated from the number of criteria (scale in "Board" in `AGENTS.md`): `node scripts/board.mjs move <N> todo --priority <P> --size <S>`. If the owner gave a deadline or an estimate, add `--target <YYYY-MM-DD>` and `--estimate <number>`.
 

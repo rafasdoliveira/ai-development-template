@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+import { secretInText } from './block-secrets.mjs'
+
 // Commit, branch and PR rules from the "Workflow" section of AGENTS.md. Used by the hooks in
 // .githooks/ and by the pr-conventions.yml workflow. A new type goes here, with a test.
 export const TYPES = [
@@ -169,11 +171,29 @@ export function checkSpecPr(source, title, files) {
   return ok()
 }
 
+// Without the diff that git commit --verbose appends
+function withoutDiff(message) {
+  const cut = message.indexOf('# ------------------------ >8 ------------------------')
+  return cut === -1 ? message : message.slice(0, cut)
+}
+
 // git leaves its instruction lines, starting with #, in the message file
 function messageLines(message) {
-  const cut = message.indexOf('# ------------------------ >8 ------------------------')
-  const useful = cut === -1 ? message : message.slice(0, cut)
-  return useful.split(/\r?\n/).filter((line) => !line.startsWith('#'))
+  return withoutDiff(message)
+    .split(/\r?\n/)
+    .filter((line) => !line.startsWith('#'))
+}
+
+// git commit -F publishes any file as the message. The # lines count too: with -F git keeps them.
+// The error does not repeat the line, which may be the secret
+export function checkMessageSecrets(message) {
+  const text = withoutDiff(message)
+  const reason = secretInText(text)
+  if (reason) return fail(`Possible secret in the message (${reason}): remove it.`)
+  if (/^\s*(export\s+)?[A-Z][A-Z0-9_]*=/m.test(text)) {
+    return fail('A line looks like it came from a .env (NAME=value): remove it, or cite the variable inside a sentence.')
+  }
+  return ok()
 }
 
 export function checkCommitMessage(message) {
@@ -229,6 +249,9 @@ function main() {
   }
   if (command === 'commit' && args.length === 1) {
     const message = readFileSync(args[0], 'utf8')
+    // First, and without showing the message: report() prints its first line
+    const secrets = checkMessageSecrets(message)
+    if (!secrets.ok) return report('Commit message', '(not shown)', secrets)
     const first = messageLines(message).find((line) => line.trim() !== '') ?? ''
     return report('Commit message', first, checkCommitMessage(message))
   }
