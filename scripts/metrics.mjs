@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { compareVersions, readVersion } from './version.mjs'
+import { compareVersions, readTemplateVersion, readVersion } from './version.mjs'
 
 // Measures whether the process is followed, whether the deliveries have quality and whether the
 // template helps, from the PRs, issues and CI runs on GitHub. How to read it is in
@@ -117,7 +117,7 @@ export function verdict({ id, value, sample }) {
   return (min === undefined || value >= min) && (max === undefined || value <= max) ? 'ok' : 'off target'
 }
 
-export function report({ version, since, until, results }, previous = null) {
+export function report({ version, template, since, until, results }, previous = null) {
   const show = (id, value) => (value === null || value === undefined ? '—' : `${value}${INDICATORS[id].unit}`)
   const target = ({ min, max, unit }) => {
     if (min !== undefined) return min === 100 && unit === '%' ? '100%' : `>= ${min}${unit}`
@@ -139,7 +139,7 @@ export function report({ version, since, until, results }, previous = null) {
   })
   const day = (date) => date.slice(0, 10)
   return [
-    `Version ${version}, from ${since ? day(since) : 'the beginning'} to ${day(until)}`,
+    `Version ${version}${template ? ` (template ${template})` : ''}, from ${since ? day(since) : 'the beginning'} to ${day(until)}`,
     '',
     ...[
       ['Question', 'Indicator', 'Value', 'Sample', 'Target', 'Result', previous?.version ?? 'Previous'],
@@ -285,7 +285,8 @@ function main() {
   const previous = previousResult(root, repository, version)
   const since = from ?? previous?.until ?? null
   const until = new Date().toISOString()
-  const current = { version, repository, since, until, results: measure(readGitHub(repository, since)) }
+  const template = readTemplateVersion(root)
+  const current = { version, template, repository, since, until, results: measure(readGitHub(repository, since)) }
 
   process.stdout.write(json ? `${JSON.stringify(current, null, 2)}\n` : report(current, previous))
   if (save) {

@@ -54,6 +54,7 @@ mode) and how to run a single file. -->
 | Check permissions         | `node scripts/permissions.mjs`            |
 | Check doc references      | `node scripts/check-docs.mjs`             |
 | Apply a stack profile     | `node scripts/apply-profile.mjs <profile>` |
+| Update from the template  | `node scripts/sync-template.mjs` (shows what would change; `--write` updates) |
 | Next user story number    | `node scripts/user-stories.mjs next`      |
 | Measure process and quality | `node scripts/metrics.mjs` (`--save` keeps the result of the version) |
 | Move an issue on the board | `node scripts/board.mjs move <N> <column> [--<field> <value>]...` |
@@ -252,6 +253,7 @@ Read the reference before touching its topic. They are part of the project rules
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `docs/agents/current-state.md`                                | Before starting any task: what is in transition, pending or different from what was agreed |
 | `docs/agents/code-map.md`                                     | To find where each thing lives; update it when creating, moving or removing files          |
+| `docs/agents/template-updates.md`                             | When updating the project to a new version of the template                                 |
 | `docs/metrics/README.md`                                      | When measuring the project, reading the result or fixing a defect that came from the template |
 | `docs/agents/tools.md`                                        | When configuring an AI tool or changing a permission                                       |
 | `.agents/skills/init-project/SKILL.md`                        | Skill: fill in the FILL IN parts of this file from the code                                |

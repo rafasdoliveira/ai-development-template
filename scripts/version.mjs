@@ -7,6 +7,9 @@ import { callApi, githubEnvironment, listAll } from './github.mjs'
 // Version and release (ADR-008). The version lives in a project file, as SemVer; the PR to main
 // checks that it is new, and a push to main with green CI creates the vX.Y.Z tag and the GitHub Release.
 export const CONFIG_FILE = '.github/version.json'
+// The version of the template a project came from (ADR-014); in the template, its own version
+export const TEMPLATE_VERSION_FILE = '.template-version'
+export const TEMPLATE_REPOSITORY = 'rafasdoliveira/ai-development-template'
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/
 const RELEASE_TITLE = /^chore\(release\): v(?<version>\d+\.\d+\.\d+)$/
 
@@ -97,6 +100,18 @@ export function compareVersions(a, b) {
   return 0
 }
 
+// A version or, in a project from before the file existed, a commit of the template
+export function readTemplateVersion(root) {
+  const file = path.join(root, TEMPLATE_VERSION_FILE)
+  return existsSync(file) ? readFileSync(file, 'utf8').trim() || null : null
+}
+
+// Only in the template: a new project inherits the file, so it has to match the release
+export function checkTemplateVersion(repository, version, templateVersion) {
+  if (repository !== TEMPLATE_REPOSITORY || templateVersion === version) return { ok: true }
+  return { ok: false, error: `${TEMPLATE_VERSION_FILE} says ${templateVersion ?? 'nothing'}, and the version is ${version}.` }
+}
+
 export function tagVersions(names) {
   return names.map((name) => /^v(\d+\.\d+\.\d+)$/.exec(name)?.[1]).filter(Boolean)
 }
@@ -125,7 +140,10 @@ async function publishedVersions(repository, token) {
 async function check(title) {
   const { version, file } = readVersion(process.cwd())
   const { token, repository } = githubEnvironment()
-  const result = checkNewVersion(version, await publishedVersions(repository, token), title)
+  const template = checkTemplateVersion(repository, version, readTemplateVersion(process.cwd()))
+  const result = template.ok
+    ? checkNewVersion(version, await publishedVersions(repository, token), title)
+    : template
   if (!result.ok) {
     process.stderr.write(`${result.error}\nSee "7. Versions and releases" in AGENTS.md.\n`)
     process.exit(1)
