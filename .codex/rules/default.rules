@@ -190,9 +190,9 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs"]],
+    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs", "scripts/gh-write.mjs"]],
     decision = "prompt",
-    justification = "Supervised mode: moves a card or comments on the PR, confirm with the user.",
+    justification = "Supervised mode: writes on GitHub, confirm with the user.",
     match = ["node scripts/board.mjs move 12 in-progress", "node scripts/record-review.mjs 3 review.md"],
 )
 

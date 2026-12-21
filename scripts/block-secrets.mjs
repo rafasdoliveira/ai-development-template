@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -60,6 +61,28 @@ export function secretsInDiff(diff) {
   }
 
   return findings
+}
+
+export function secretInText(text) {
+  return SECRETS.find(({ regex }) => regex.test(text))?.reason
+}
+
+export function refuseSecrets(text) {
+  const reason = secretInText(text)
+  if (reason) throw new Error(`Possible secret in the text (${reason}): remove it before publishing`)
+}
+
+export const isMarkdown = (file) => /\.md$/i.test(file)
+
+// For the scripts that publish a file on GitHub: only .md, also behind a link, so .env, keys and
+// logs, which the agents may not read, do not get out through them
+export function readPublishable(file) {
+  if (!isMarkdown(file) || !isMarkdown(realpathSync(file))) {
+    throw new Error(`${file}: only .md files can be published`)
+  }
+  const text = readFileSync(file, 'utf8')
+  refuseSecrets(text)
+  return text
 }
 
 function git(...args) {

@@ -57,6 +57,7 @@ mode) and how to run a single file. -->
 | Update from the template  | `node scripts/sync-template.mjs` (shows what would change; `--write` updates) |
 | Next user story number    | `node scripts/user-stories.mjs next`      |
 | Measure process and quality | `node scripts/metrics.mjs` (`--save` keeps the result of the version) |
+| Write an issue or a PR    | `node scripts/gh-write.mjs <issue\|pr> <create\|edit\|comment> ...` (the options of `gh`) |
 | Record the review on the PR | `node scripts/record-review.mjs <PR> <file>` |
 | Move an issue on the board | `node scripts/board.mjs move <N> <column> [--<field> <value>]...` |
 
@@ -128,7 +129,8 @@ How much the agent does on its own is the project's choice, in `.agents/autonomy
 | ---------------------------------------------------------------------------------------- | --------------------- | ---------- |
 | `git commit`                                                                             | asks; only when the user asks | at the end of each step with green verification |
 | `git push` of the task's branch                                                          | blocked: give the user the command | allowed |
-| `gh issue create`, `develop`, `comment`, `edit`; `gh pr create`, `edit`, `comment`, `ready` | asks                  | allowed    |
+| Writing issues and PRs: `node scripts/gh-write.mjs`; `gh issue develop`, `gh pr ready`   | asks                  | allowed    |
+| The same straight through `gh issue create`, `comment`, `edit`; `gh pr create`, `edit`, `comment` | asks         | asks       |
 | Recording the review on the PR: `node scripts/record-review.mjs`                         | asks                  | allowed    |
 | Approving a PR or requesting changes (`gh pr review`)                                    | blocked               | blocked    |
 | Board: `node scripts/board.mjs`, `gh project item-add`, `item-edit`                      | asks                  | allowed    |
@@ -157,7 +159,7 @@ Flow and templates in `docs/README.md` (reason in ADR-001).
 
 Every code change is tied to a GitHub issue and its own branch. Branches come from `develop` and PRs go back to it; `main` only receives what goes to production.
 
-`gh` takes long texts (issue body, PR, comment and commit message) from a file: write the text to a temporary file outside the repository and pass the path (`--body-file <file>`, `git commit -F <file>`). This works the same in bash and PowerShell, and avoids a literal `\n` in the text.
+Long texts (issue body, PR, comment and commit message) go from a file: write the text to a temporary `.md` file outside the repository and pass the path (`--body-file <file>`, `git commit -F <file>`). Issues and PRs are written with `node scripts/gh-write.mjs`, which takes the options of `gh` in the long form, only reads `.md` files and refuses known tokens: `gh` itself would publish any file, `.env` included. This works the same in bash and PowerShell, and avoids a literal `\n` in the text.
 
 ### 1. Issue (before starting)
 
@@ -170,7 +172,7 @@ Every code change is tied to a GitHub issue and its own branch. Branches come fr
      - `fix` (`bug.yml` template): `## Current behavior`, `## Expected behavior`, `## How to reproduce` and `## Acceptance criteria`
      - other types (`task.yml` template): `## Context`, `## What to do` and `## Acceptance criteria`
    - Verifiable acceptance criteria, as a checklist (`- [ ] ...`). References (spec, endpoint, screen, related issue) go in Context
-   - Command: `gh issue create --title "<type>: <summary>" --label "<type>,agent" --body-file <file>`
+   - Command: `node scripts/gh-write.mjs issue create --title "<type>: <summary>" --label "<type>,agent" --body-file <file>`
    - The user story is the exception to `<type>`: title `US-NNN: <summary>`, label `user-story` and the body from `docs/templates/user-story.md`, with the INVEST checklist before creating it (`write-user-story` skill)
 3. One issue per deliverable. A large deliverable becomes sub-issues of a parent issue; work outside the scope becomes another issue
 
@@ -216,7 +218,7 @@ Run lint, type checking and the whole test suite (see "Commands"), and, if you t
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. A breaking change gets `!`: `feat(#21)!: ...`
 - No `Co-Authored-By` or any other AI mark in the message (see "AI agents")
 - Do not use `--no-verify` to skip the hooks
-- The `pre-commit` hook rejects a commit with a `.env` file (except `.env.example`), a private key, an SSH key or a local database, and with a known token in the added lines (`scripts/block-secrets.mjs`). A false positive becomes a fix in the script, never `--no-verify`
+- The `pre-commit` hook rejects a commit with a `.env` file (except `.env.example`), a private key, an SSH key or a local database, and with a known token in the added lines (`scripts/block-secrets.mjs`). The `commit-msg` hook rejects a message with a known token or a `NAME=value` line. A false positive becomes a fix in the script, never `--no-verify`
 - **Autonomous:** the agent commits without waiting to be asked, at the end of each step with the verification of step 4 green; half-done work does not get committed. **Supervised:** commit only when the user asks (ADR-011)
 
 ### 6. Pull request (when finishing)
@@ -225,7 +227,7 @@ When done, with green verification, the PR goes to `develop`, with the body foll
 
 ```bash
 git push -u origin <N>-<slug>
-gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>
+node scripts/gh-write.mjs pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>
 ```
 
 - The `pr-conventions.yml` workflow checks the title (`<type>(#<N>): <summary>`; several numbers as `(#106, #107)`), the branch name and the target: PRs only to `develop`, and to `main` only from `develop` or `hotfix/*`. Exceptions to `(#<N>)` in the title: the spec PR (`docs(spec-NNN): ...`, which may only touch `docs/`), the Dependabot one (`<type>(deps): ...`) and the release one (`chore(release): vX.Y.Z`, only from `develop`)
@@ -234,7 +236,7 @@ gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>
 - **Review:** the result of the `code-reviewer` agent goes on the PR, also when it found nothing: `node scripts/record-review.mjs <PR> <file>`. It is a comment, never an approval; `gh pr review` is blocked for agents
 - `Closes #<N>` in the body ties the PR to the issue. The PR of a story's last spec also carries `Closes #<story>`; the spec PR carries only `Refs #<story>`
 - End the task with the PR link
-- Relevant decisions made during the task are recorded in a comment on the issue (`gh issue comment <N> --body-file <file>`)
+- Relevant decisions made during the task are recorded in a comment on the issue (`node scripts/gh-write.mjs issue comment <N> --body-file <file>`)
 
 ### 7. Versions and releases
 
