@@ -55,6 +55,7 @@ mode) and how to run a single file. -->
 | Check doc references      | `node scripts/check-docs.mjs`             |
 | Apply a stack profile     | `node scripts/apply-profile.mjs <profile>` |
 | Next user story number    | `node scripts/user-stories.mjs next`      |
+| Measure process and quality | `node scripts/metrics.mjs` (`--save` keeps the result of the version) |
 | Move an issue on the board | `node scripts/board.mjs move <N> <column> [--<field> <value>]...` |
 
 `node scripts/setup.mjs` runs once per clone: it enables the hooks in `.githooks/`, creates the `.claude/skills` link and, while the project has not chosen the agents' autonomy mode, asks for it (see "AI agents"). The scripts in `scripts/` are plain Node (22+), without dependencies, so they work with any stack.
@@ -236,6 +237,7 @@ gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>
 - The version follows SemVer (`X.Y.Z`) and lives in a project file: `VERSION`, `package.json`, `pyproject.toml`, `pom.xml`, Gradle, `Cargo.toml` or `.csproj`/`Directory.Build.props`. `node scripts/version.mjs show` says which file counts; with more than one file and different versions, the right file is named in `.github/version.json` (`{ "file": "<path>" }`)
 - Before production, the version stays in the `0.x` range: `feat` or a breaking change bumps the minor, only `fix` bumps the patch. `1.0.0` is for the first production delivery
 - The version is bumped on `develop`, in the PR of some issue or in a `chore` PR of its own, before the release
+- Before the release PR, `node scripts/metrics.mjs --save` keeps the metrics of the version in `docs/metrics/`, in the PR that bumps it. They inform and never block a release
 - Release: a PR from `develop` to `main` titled `chore(release): vX.Y.Z`, without an issue, merged with a merge commit (never squash). `pr-conventions.yml` rejects a version that already has a tag, is lower than the latest or differs from the title
 - With green CI on `main`, `release.yml` creates the `vX.Y.Z` tag and the GitHub Release, with notes generated from the PRs and grouped by the type labels (`.github/release.yml`). Do not create tags or releases by hand
 - Hotfix: a `hotfix/<slug>` branch from `main`, with a patch version, a PR to `main` and then to `develop`
@@ -250,6 +252,7 @@ Read the reference before touching its topic. They are part of the project rules
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `docs/agents/current-state.md`                                | Before starting any task: what is in transition, pending or different from what was agreed |
 | `docs/agents/code-map.md`                                     | To find where each thing lives; update it when creating, moving or removing files          |
+| `docs/metrics/README.md`                                      | When measuring the project, reading the result or fixing a defect that came from the template |
 | `docs/agents/tools.md`                                        | When configuring an AI tool or changing a permission                                       |
 | `.agents/skills/init-project/SKILL.md`                        | Skill: fill in the FILL IN parts of this file from the code                                |
 | `profiles/README.md`                                          | When adopting a stack or creating a profile for it (ready-made permissions, CI, hooks)     |

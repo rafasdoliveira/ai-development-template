@@ -26,6 +26,7 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `scripts/spec-issues.mjs`   | Creates the issue of each approved spec, as a sub-issue of its user story        |
 | `scripts/user-stories.mjs`  | Next `US-NNN` and numbering of the user stories opened without one               |
 | `scripts/board.mjs`         | Moves issues on the board and fills in their fields                              |
+| `scripts/metrics.mjs`       | Measures the process, the quality of the deliveries and the template, through `gh` |
 | `scripts/version.mjs`       | Reads the project version, checks it on the PR to `main` and publishes the release |
 | `VERSION`                   | The template version; in a project, delete it if the version lives in the manifest |
 | `scripts/github.mjs`        | GitHub API calls through `fetch`                                                 |
@@ -35,7 +36,7 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `scripts/apply-profile.mjs` | Applies a profile from `profiles/` to the AI tools, hooks, Dependabot and CI     |
 | `profiles/`                 | Stack profiles (`node`, `python`, `java`), CI services and the template to create others |
 | `.agents/permissions.json`  | Examples of the expected decision in the AI tools                                |
-| `docs/`                     | Specs, architecture (C4), ADRs, postmortems, templates and these support documents |
+| `docs/`                     | Specs, architecture (C4), ADRs, postmortems, metrics, templates and these support documents |
 
 ## Project code
 
