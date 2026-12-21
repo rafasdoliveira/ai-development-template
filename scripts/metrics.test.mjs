@@ -236,7 +236,7 @@ describe('verdict', () => {
 describe('report', () => {
   it('shows the value, the sample, the target and the previous version', () => {
     // Arrange
-    const current = { version: '0.2.0', since: '2026-01-01T00:00:00Z', until: '2026-02-01T00:00:00Z', results: [{ id: 'criteriaTicked', value: 96, sample: 50 }] }
+    const current = { version: '0.2.0', template: '0.3.0', since: '2026-01-01T00:00:00Z', until: '2026-02-01T00:00:00Z', results: [{ id: 'criteriaTicked', value: 96, sample: 50 }] }
     const previous = { version: '0.1.0', results: [{ id: 'criteriaTicked', value: 10, sample: 20 }] }
 
     // Act
@@ -245,6 +245,7 @@ describe('report', () => {
     // Assert
     assert.match(text, /Criteria ticked in closed issues \| 96% \| 50 \| >= 95% \| ok \| 10% \|/)
     assert.match(text, /0\.1\.0/)
+    assert.match(text, /^Version 0\.2\.0 \(template 0\.3\.0\), from 2026-01-01/)
   })
 })
 

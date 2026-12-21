@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 
-import { checkNewVersion, compareVersions, readVersion, tagVersions } from './version.mjs'
+import {
+  checkNewVersion,
+  checkTemplateVersion,
+  compareVersions,
+  readVersion,
+  tagVersions,
+  TEMPLATE_REPOSITORY,
+} from './version.mjs'
 
 let root
 
@@ -177,6 +184,23 @@ describe('checkNewVersion', () => {
 
       // Assert
       assert.equal(result.ok, false)
+    })
+  }
+})
+
+describe('checkTemplateVersion', () => {
+  for (const [reason, repository, templateVersion, expected] of [
+    ['accepts the same version in the template', TEMPLATE_REPOSITORY, '0.3.0', true],
+    ['rejects a different version in the template', TEMPLATE_REPOSITORY, '0.2.0', false],
+    ['rejects a template without the file', TEMPLATE_REPOSITORY, null, false],
+    ['does not compare them in a project', 'someone/project', '0.1.0', true],
+  ]) {
+    it(reason, () => {
+      // Act
+      const { ok } = checkTemplateVersion(repository, '0.3.0', templateVersion)
+
+      // Assert
+      assert.equal(ok, expected)
     })
   }
 })
