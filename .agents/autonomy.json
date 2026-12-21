@@ -1,0 +1,4 @@
+{
+  "$comment": "Autonomy mode of the AI agents (ADR-011): supervised or autonomous. null until someone chooses it in node scripts/setup.mjs; meanwhile the supervised rules apply. Change it only with node scripts/autonomy.mjs <mode> or node scripts/setup.mjs --autonomy <mode>.",
+  "mode": null
+}

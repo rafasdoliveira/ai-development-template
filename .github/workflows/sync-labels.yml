@@ -1,0 +1,40 @@
+# Creates or updates on GitHub the labels in .github/labels.json (name, color and description).
+# It does not delete the ones only on GitHub: it lists them in the log, for a manual decision.
+# Run it by hand (workflow_dispatch) right after creating the repository from the template.
+name: Sync labels
+
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/labels.json']
+  workflow_dispatch:
+
+concurrency:
+  group: sync-labels
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    name: Labels from labels.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Validate labels.json
+        run: node scripts/labels.mjs validate
+
+      - name: Sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/labels.mjs sync

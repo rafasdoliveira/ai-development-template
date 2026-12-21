@@ -1,0 +1,40 @@
+# Creates the issue of each approved spec that reaches develop (ADR-004). A spec with "Status:
+# approved", no number in the Issue field, a "User story: US-NNN (#N)" that matches the story's
+# issue and no issue (open or closed) with "**Spec:** SPEC-NNN" in the body gets the issue
+# "<type>: <title>", with the AC-N as a checklist, as a sub-issue of the story (ADR-010). Rules in
+# scripts/spec-issues.mjs; the flow, in docs/README.md.
+name: Spec issues
+
+on:
+  push:
+    branches: [develop]
+    paths: ['docs/specs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: spec-issues
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  issues:
+    name: Approved specs without an issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Create the issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BASE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/develop
+        run: node scripts/spec-issues.mjs docs/specs "$BASE_URL" --create

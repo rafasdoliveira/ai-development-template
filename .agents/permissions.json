@@ -1,0 +1,57 @@
+{
+  "$comment": "Examples of the expected decision in the three AI tools (ADR-006). CI runs node scripts/permissions.mjs, which simulates Claude Code (Bash and PowerShell), Codex and Gemini CLI and fails if any of them differs. The examples that depend on the autonomy mode (commit, push, issues, PRs, board) live in scripts/autonomy.mjs and are added for the mode in .agents/autonomy.json (ADR-011). When you change a permission, add an example of it here.",
+  "commands": {
+    "block": [
+      "git push origin main",
+      "git push --force",
+      "git reset --hard HEAD~1",
+      "git clean -fd",
+      "rm -rf dist",
+      "rm -r tmp",
+      "rm -f -r dist",
+      "cat .env",
+      "tail .env.production"
+    ],
+    "ask": [
+      "gh issue close 1",
+      "gh pr merge 3",
+      "gh label create agent",
+      "gh release create v1.0.0",
+      "gh workflow run ci.yml",
+      "node scripts/apply-profile.mjs node"
+    ],
+    "allow": [
+      "git status",
+      "git diff origin/develop...HEAD",
+      "git log --oneline",
+      "git show HEAD",
+      "gh issue list --state open",
+      "gh issue view 1",
+      "gh pr list",
+      "gh pr view 3",
+      "gh pr diff 3",
+      "gh pr checks 3",
+      "node --test scripts/*.test.mjs",
+      "node scripts/permissions.mjs",
+      "node scripts/check-docs.mjs",
+      "node scripts/version.mjs show"
+    ]
+  },
+  "files": {
+    "block": [
+      ".env",
+      ".env.local",
+      ".env.production",
+      "apps/web/.env",
+      "certs/server.pem",
+      "keys/service.key",
+      "logs/app.log"
+    ],
+    "allow": [
+      ".env.example",
+      "README.md",
+      "src/env.ts",
+      "docs/audit-logs.md"
+    ]
+  }
+}

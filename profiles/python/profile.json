@@ -1,0 +1,67 @@
+{
+  "description": "Python with pip, uv or Poetry, pytest and Ruff",
+  "commands": {
+    "block": [
+      "twine upload",
+      "uv publish",
+      "poetry publish",
+      "alembic downgrade"
+    ],
+    "ask": [
+      "pip install",
+      "pip uninstall",
+      "python -m pip install",
+      "uv add",
+      "uv remove",
+      "uv sync",
+      "uv pip install",
+      "poetry add",
+      "poetry remove",
+      "poetry install",
+      "poetry update",
+      "alembic upgrade"
+    ],
+    "allow": [
+      "pytest",
+      "python -m pytest",
+      "uv run pytest",
+      "poetry run pytest",
+      "ruff check",
+      "ruff format",
+      "mypy",
+      "python -m mypy",
+      "alembic check",
+      "alembic history",
+      "alembic current"
+    ]
+  },
+  "blockedFiles": [
+    "*.db",
+    "*.sqlite3",
+    ".pypirc"
+  ],
+  "gitignore": [
+    "__pycache__/",
+    "*.py[cod]",
+    ".venv/",
+    "venv/",
+    ".pytest_cache/",
+    ".ruff_cache/",
+    ".mypy_cache/",
+    ".coverage",
+    "htmlcov/",
+    "dist/",
+    "build/",
+    "*.egg-info/"
+  ],
+  "preCommit": [
+    "# Lint and format with Ruff, if it is installed",
+    "if command -v ruff >/dev/null 2>&1; then",
+    "  ruff check --quiet . || exit 1",
+    "  ruff format --check --quiet . || exit 1",
+    "fi"
+  ],
+  "dependabot": [
+    "pip"
+  ]
+}

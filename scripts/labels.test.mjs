@@ -2,77 +2,68 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
-import {
-  diferencaDeLabels,
-  ehAutomatica,
-  labelsDoPr,
-  planoDeSincronizacao,
-  validarLabels,
-} from './labels.mjs'
+import { isAutomatic, labelDiff, prLabels, syncPlan, validateLabels } from './labels.mjs'
 
-const doRepositorio = JSON.parse(
+const fromRepository = JSON.parse(
   readFileSync(new URL('../.github/labels.json', import.meta.url), 'utf8'),
 )
 
-describe('validarLabels', () => {
-  it('aceita o .github/labels.json do repositório', () => {
+describe('validateLabels', () => {
+  it('accepts the repository .github/labels.json', () => {
     // Act
-    const erros = validarLabels(doRepositorio)
+    const errors = validateLabels(fromRepository)
 
     // Assert
-    assert.deepEqual(erros, [])
+    assert.deepEqual(errors, [])
   })
 
-  it('aponta cor inválida, repetida e descrição vazia', () => {
+  it('reports an invalid color, a repeated label and an empty description', () => {
     // Arrange
     const labels = [
-      ...doRepositorio,
-      { name: 'nova', color: '#FFF', description: '' },
-      { name: 'feat', color: 'aaaaaa', description: 'de novo' },
+      ...fromRepository,
+      { name: 'new', color: '#FFF', description: '' },
+      { name: 'feat', color: 'aaaaaa', description: 'again' },
     ]
 
     // Act
-    const erros = validarLabels(labels)
+    const errors = validateLabels(labels)
 
     // Assert
-    assert.equal(erros.length, 3)
+    assert.equal(errors.length, 3)
   })
 })
 
-describe('labelsDoPr', () => {
-  const regras = [(arquivo) => /^src\/features\/([^/]+)\//.exec(arquivo)?.[1] ?? null]
+describe('prLabels', () => {
+  const rules = [(file) => /^src\/features\/([^/]+)\//.exec(file)?.[1] ?? null]
 
-  it('aplica o tipo, breaking e as áreas dos arquivos', () => {
+  it('applies the type, breaking and the file areas', () => {
     // Act
-    const labels = labelsDoPr(
+    const labels = prLabels(
       {
-        titulo: 'feat(#4)!: novo checkout',
-        origem: '4-novo-checkout',
-        arquivos: ['src/features/checkout/a.ts', 'src/features/checkout/b.ts', 'README.md'],
+        title: 'feat(#4)!: new checkout',
+        source: '4-new-checkout',
+        files: ['src/features/checkout/a.ts', 'src/features/checkout/b.ts', 'README.md'],
       },
-      regras,
+      rules,
     )
 
     // Assert
-    assert.deepEqual(labels, ['feat', 'breaking', 'área: checkout'])
+    assert.deepEqual(labels, ['feat', 'breaking', 'area: checkout'])
   })
 
-  it('marca hotfix pela branch', () => {
+  it('marks hotfix by the branch', () => {
     // Act
-    const labels = labelsDoPr(
-      { titulo: 'fix(#9): login', origem: 'hotfix/login', arquivos: [] },
-      regras,
-    )
+    const labels = prLabels({ title: 'fix(#9): login', source: 'hotfix/login', files: [] }, rules)
 
     // Assert
     assert.deepEqual(labels, ['fix', 'hotfix'])
   })
 
-  it('PR de release leva só chore e release', () => {
+  it('gives a release PR only chore and release', () => {
     // Act
-    const labels = labelsDoPr(
-      { titulo: 'chore(release): v1.2.0', origem: 'develop', arquivos: ['src/features/x/a.ts'] },
-      regras,
+    const labels = prLabels(
+      { title: 'chore(release): v1.2.0', source: 'develop', files: ['src/features/x/a.ts'] },
+      rules,
     )
 
     // Assert
@@ -80,55 +71,55 @@ describe('labelsDoPr', () => {
   })
 })
 
-describe('diferencaDeLabels', () => {
-  it('adiciona só as conhecidas e remove só as automáticas que sobraram', () => {
+describe('labelDiff', () => {
+  it('adds only known labels and removes only leftover automatic ones', () => {
     // Arrange
-    const conhecidas = [{ name: 'feat' }, { name: 'fix' }, { name: 'agent' }]
+    const known = [{ name: 'feat' }, { name: 'fix' }, { name: 'agent' }]
 
     // Act
-    const diferenca = diferencaDeLabels(['fix', 'agent'], ['feat', 'área: nova'], conhecidas)
+    const diff = labelDiff(['fix', 'agent'], ['feat', 'area: new'], known)
 
     // Assert
-    assert.deepEqual(diferenca, { adicionar: ['feat'], remover: ['fix'] })
+    assert.deepEqual(diff, { add: ['feat'], remove: ['fix'] })
   })
 })
 
-describe('ehAutomatica', () => {
-  for (const [nome, esperado] of [
+describe('isAutomatic', () => {
+  for (const [name, expected] of [
     ['feat', true],
     ['spec', true],
-    ['área: docs', true],
+    ['area: docs', true],
     ['agent', false],
-    ['bloqueada', false],
+    ['blocked', false],
   ]) {
-    it(`"${nome}" ${esperado ? 'é' : 'não é'} automática`, () => {
+    it(`"${name}" is ${expected ? '' : 'not '}automatic`, () => {
       // Act
-      const resultado = ehAutomatica(nome)
+      const result = isAutomatic(name)
 
       // Assert
-      assert.equal(resultado, esperado)
+      assert.equal(result, expected)
     })
   }
 })
 
-describe('planoDeSincronizacao', () => {
-  it('cria as novas, atualiza as diferentes e lista as que só existem no GitHub', () => {
+describe('syncPlan', () => {
+  it('creates new labels, updates changed ones and lists the ones only on GitHub', () => {
     // Arrange
-    const doArquivo = [
-      { name: 'feat', color: '111111', description: 'Funcionalidade' },
-      { name: 'fix', color: '222222', description: 'Correção' },
+    const fromFile = [
+      { name: 'feat', color: '111111', description: 'Feature' },
+      { name: 'fix', color: '222222', description: 'Fix' },
     ]
-    const doGitHub = [
-      { name: 'feat', color: '999999', description: 'Funcionalidade' },
+    const fromGitHub = [
+      { name: 'feat', color: '999999', description: 'Feature' },
       { name: 'wontfix', color: 'ffffff', description: '' },
     ]
 
     // Act
-    const plano = planoDeSincronizacao(doArquivo, doGitHub)
+    const plan = syncPlan(fromFile, fromGitHub)
 
     // Assert
     assert.deepEqual(
-      [plano.criar.map(({ name }) => name), plano.atualizar.map(({ name }) => name), plano.soNoGitHub],
+      [plan.create.map(({ name }) => name), plan.update.map(({ name }) => name), plan.onlyOnGitHub],
       [['fix'], ['feat'], ['wontfix']],
     )
   })

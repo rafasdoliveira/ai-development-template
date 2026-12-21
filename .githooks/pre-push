@@ -1,3 +1,4 @@
 #!/bin/sh
-# Branch no padrão <N>-<slug> (AGENTS.md, "2. Branch").
-node scripts/convencoes-git.mjs branch
+# Branch in the <N>-<slug> format (AGENTS.md, "2. Branch") and nothing straight to main (ADR-011).
+node scripts/git-conventions.mjs branch || exit 1
+node scripts/git-conventions.mjs push

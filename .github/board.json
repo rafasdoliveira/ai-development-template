@@ -1,0 +1,18 @@
+{
+  "owner": "",
+  "number": 0,
+  "field": "Status",
+  "columns": {
+    "todo": "Todo",
+    "in-progress": "In Progress",
+    "done": "Done"
+  },
+  "fields": {
+    "priority": "Priority",
+    "size": "Size",
+    "estimate": "Estimate",
+    "iteration": "Iteration",
+    "start": "Start date",
+    "target": "Target date"
+  }
+}

@@ -1,8 +1,8 @@
 # Specs
 
-O que cada funcionalidade faz, em critérios de aceite verificáveis (`CA-N`). O fluxo (escrever, revisar, aprovar, implementar) está em [`docs/README.md`](../README.md); o modelo, em [`docs/modelos/spec.md`](../modelos/spec.md).
+What each feature does, in verifiable acceptance criteria (`AC-N`). The flow (write, review, approve, implement) is in [`docs/README.md`](../README.md); the template, in [`docs/templates/spec.md`](../templates/spec.md).
 
-Spec nova: próximo número livre da tabela, sem reaproveitar números. Ao mudar a situação de uma spec, atualize a linha aqui.
+New spec: the next free number in the table, never reusing numbers; every spec comes from a user story (`US-NNN`), and a story may have several specs. When a spec's status changes, update its row here.
 
-| Spec | Título | Situação | Issue |
-| ---- | ------ | -------- | ----- |
+| Spec | Title | User story | Status | Issue |
+| ---- | ----- | ---------- | ------ | ----- |

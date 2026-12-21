@@ -1,30 +1,63 @@
-# Documentação
+# Documentation
 
-| Pasta          | O que guarda                                                                      | Modelo                  |
-| -------------- | --------------------------------------------------------------------------------- | ----------------------- |
-| `specs/`       | **O que** uma funcionalidade faz: problema, critérios de aceite (`CA-N`) e escopo | `modelos/spec.md`       |
-| `adr/`         | **Por que** o sistema é construído de um jeito: decisões, alternativas e custos   | `modelos/adr.md`        |
-| `postmortems/` | **O que** falhou, a causa e onde corrigir                                         | `modelos/postmortem.md` |
-| `agentes/`     | Apoio aos agentes de IA: estado atual, mapa do código e ferramentas               | —                       |
-| `modelos/`     | Modelos dos documentos acima                                                      | —                       |
+| Folder          | What it holds                                                                                          | Template                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| —               | **Who** needs what, and why: a user story (`US-NNN`) is an issue with the `user-story` label, on the board | `templates/user-story.md` (form `.github/ISSUE_TEMPLATE/user-story.yml`) |
+| `specs/`        | **What** a feature does: problem, acceptance criteria (`AC-N`) and scope                               | `templates/spec.md`                                            |
+| `architecture/` | **How** the system is put together: C4 context, container and component diagrams                     | `templates/c4.md`                                              |
+| `adr/`          | **Why** the system is built one way: decisions, alternatives and costs                                 | `templates/adr.md`                                             |
+| `postmortems/`  | **What** failed, the cause and where to fix it                                                         | `templates/postmortem.md`                                      |
+| `metrics/`      | **How well** the process, the deliveries and the template are doing, by version                        | —                                                              |
+| `agents/`       | Support for AI agents: current state, code map and tools                                               | —                                                              |
+| `templates/`    | Templates for the documents above, the user story body included                                       | —                                                              |
 
-As regras do dia a dia (estrutura, convenções, testes, fluxo de issue e PR) ficam no [`AGENTS.md`](../AGENTS.md).
+The day-to-day rules (structure, conventions, tests, issue and PR flow) are in [`AGENTS.md`](../AGENTS.md).
 
-## Fluxo de uma funcionalidade com spec
+## Numbering
 
-1. **Escrever.** Com a skill `escrever-spec`, ou copiando `modelos/spec.md` para `specs/SPEC-NNN-<slug>.md` com o próximo número livre (índice em `specs/README.md`). Começa com **Situação: rascunho**. A spec traduz o pedido em critérios verificáveis e diz o que os contratos (API, integrações) ainda não permitem.
-2. **Revisar.** Rode a skill `revisar-spec`. Corrija os bloqueantes até o veredito ser "pronta para aprovar".
-3. **Aprovar.** O dono troca a **Situação** para "aprovada". Só o dono aprova; agente de IA não muda a situação por conta própria. A spec aprovada entra na `develop` num PR só de `docs/`, sem issue: branch `spec/NNN-<slug>` e título `docs(spec-NNN): <descrição>` (ADR-004). A revisão do PR é a revisão da spec.
-4. **Issue e branch.** Com o merge, o workflow `issues-das-specs.yml` cria a issue (`feat: <título da spec>` ou `fix: ...`, com o link da spec, os `CA-N` como checklist e o "Fora de escopo"). Se ele não puder (ex.: **Tipo** diferente de `feat` ou `fix`), o motivo fica no log da execução. A skill `implementar-spec` acha a issue, cria a branch `<N>-<slug>` e preenche o campo **Issue** no primeiro commit dela (`docs(#N): liga a SPEC-NNN à issue`).
-5. **Implementar.** Com a skill `implementar-spec`: cada `CA-N` ganha um teste escrito antes do código, com o código do critério no nome (`CA-2 · recusa período acima de 31 dias`).
-6. **Fechar.** A spec passa a "implementada" e ganha a seção `## Implementação` com a tabela critério × teste. O agente `revisor-codigo` confere o diff contra a spec e os ADRs antes do PR.
+Every kind of document has its own sequence, never reused, with at least three digits:
 
-Tarefa pequena (ajuste de texto, bug de causa óbvia, refatoração) não precisa de spec: segue o fluxo normal do `AGENTS.md`, com a issue e a skill `implementar-mudanca`.
+| Kind       | Id         | Where                                     | Who gives the number                                                         |
+| ---------- | ---------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
+| User story | `US-NNN`   | Issue title: `US-NNN: <summary>`          | `node scripts/user-stories.mjs next`, or the `user-stories.yml` workflow when the title goes without it |
+| Spec       | `SPEC-NNN` | File `specs/SPEC-NNN-<slug>.md`           | The next free row in `specs/README.md`                                       |
+| ADR        | `ADR-NNN`  | File `adr/ADR-NNN-<slug>.md`              | The next free row in `adr/README.md` (001 to 019 are the template's)         |
+| Criterion  | `AC-N`     | Inside a spec                             | The spec itself, from 1                                                      |
 
-## Quando escrever um ADR
+A story may have **several specs**: each spec points to one story (**User story:** `US-NNN (#N)`), and the story lists its specs in its "Specs" section.
 
-Decisão que afeta mais de uma parte do sistema, depende de outro time ou sistema, contraria um requisito ou seria cara de reverter vira ADR, no mesmo PR do código (skill `registrar-decisao`). ADR aceito não é reescrito: se a decisão mudar, crie outro e marque o antigo como "substituída por ADR-NNN". Índice em `adr/README.md`.
+## Flow of a feature with a spec
 
-## Quando escrever um postmortem
+0. **Story.** With the `write-user-story` skill, the need becomes an issue `US-NNN: <summary>` with the `user-story` label ("As a <role>, I want <action>, so that <benefit>" and criteria in business language), placed on the board in "todo" (ADR-010). A story may produce more than one spec.
+1. **Write.** The spec comes from the story and cites it in the **User story** field (`US-NNN (#N)`); when the first spec starts, the story moves to "in-progress" on the board. With the `write-spec` skill, or by copying `templates/spec.md` to `specs/SPEC-NNN-<slug>.md` with the next free number (index in `specs/README.md`). It starts as **Status: draft**, and its line goes into the story's "Specs" section. The spec turns the request into verifiable criteria and says what the contracts (API, integrations) do not allow yet.
+2. **Review.** Run the `review-spec` skill. Fix the blockers until the verdict is "ready to approve". The agent opens the spec PR as a draft, touching only `docs/`: branch `spec/NNN-<slug>`, title `docs(spec-NNN): <description>` and `Refs #<story>` in the body (ADR-004). Reviewing the PR is reviewing the spec.
+3. **Approve.** Any member of the [team](#team), the author included, approves after the "ready to approve" verdict, with an **Approve** review on the PR or by asking the agent (ADR-012); an AI agent does not change the status on its own. With the approval, the **Status** becomes "approved", the **Approved by** field gets the login and the date, the PR leaves draft and the owner merges it.
+4. **Issue and branch.** With the merge, the `spec-issues.yml` workflow creates the issue (`feat: <spec title>` or `fix: ...`, with the links to the spec and the story, the `AC-N` as a checklist and the "Out of scope") and links it as a sub-issue of the story. If it cannot (e.g. a **Type** other than `feat` or `fix`, or a **User story** field that is empty or does not match the story's issue), the reason goes to the run log. The `implement-spec` skill finds the issue, moves it to "in-progress" on the board, creates the `<N>-<slug>` branch and fills in the **Issue** field in its first commit (`docs(#N): link SPEC-NNN to the issue`).
+5. **Implement.** With the `implement-spec` skill: each `AC-N` gets a test written before the code, with the criterion code in its name (`AC-2 · rejects a period over 31 days`).
+6. **Close.** The spec becomes "implemented" and gets an `## Implementation` section with the criterion × test table. The `code-reviewer` agent checks the diff against the spec and the ADRs, and the agent commits, pushes and opens the PR with `Closes #<N>` (and `Closes #<story>` in the story's last spec). With the merge, the issues close and go to "done" on the board (ADR-011).
 
-Falha que chegou a quem usa o sistema (em qualquer ambiente compartilhado) ou que demorou a ser entendida. Sem culpados, dados pessoais nem passo a passo de exploração.
+A small task (text tweak, bug with an obvious cause, refactoring) needs neither a story nor a spec: it follows the normal flow in `AGENTS.md`, with the issue and the `implement-change` skill.
+
+## When to update the architecture
+
+A change that creates, removes or replaces a container, an external system or a relationship between them updates the C4 diagram of the right level in `architecture/`, in the same PR as the code (ADR-013). A container with business rules the folders do not show gets a component diagram (level 3). Levels, rules and index in [`architecture/README.md`](architecture/README.md).
+
+## When to write an ADR
+
+A decision that affects more than one part of the system, depends on another team or system, goes against a requirement or would be expensive to reverse becomes an ADR, in the same PR as the code (`record-decision` skill). An accepted ADR is not rewritten: if the decision changes, create another one and mark the old one "superseded by ADR-NNN". Index in `adr/README.md`.
+
+## Team
+
+Who accepts ADRs and approves specs (ADR-012). One member is enough, and it may be the author, without waiting for a colleague to read it; the **Accepted by** field (ADR) or **Approved by** (spec) records the login and the date. The agent checks who asked with `gh api user --jq .login`. Joining or leaving this list is the owner's decision, in a PR that only changes this section.
+
+<!-- FILL IN: the people who accept ADRs and approve specs. With only the owner, keep one row. -->
+
+| Person          | Login    |
+| --------------- | -------- |
+| <name> (owner)  | @<login> |
+
+Merging PRs and setting the priority of user stories remain the owner's.
+
+## When to write a postmortem
+
+A failure that reached users of the system (in any shared environment) or that took a long time to understand. Blameless, without personal data and without step-by-step exploitation.

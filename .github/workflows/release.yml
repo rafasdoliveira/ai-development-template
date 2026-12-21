@@ -1,0 +1,41 @@
+# Publishes the vX.Y.Z tag and the GitHub Release when CI on main finishes green (ADR-008). The
+# version comes from the project file (scripts/version.mjs); the notes are generated from the PRs
+# and grouped by the type labels (.github/release.yml). If the tag already exists, it does nothing.
+# workflow_run only fires from the file on the repository's default branch.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Tag and GitHub Release
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit that passed CI
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/version.mjs publish "$COMMIT"

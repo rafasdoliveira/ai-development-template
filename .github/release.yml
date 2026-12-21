@@ -1,28 +1,28 @@
-# Seções das notas geradas no GitHub Release, pelas labels de tipo que o labels-do-pr.yml
-# aplica nos PRs. O PR da develop para a main fica fora das notas.
+# Sections of the notes generated in the GitHub Release, by the type labels pr-labels.yml applies
+# to the PRs. The PR from develop to main is left out of the notes.
 changelog:
   exclude:
     labels:
       - release
   categories:
-    - title: Quebra de compatibilidade
+    - title: Breaking changes
       labels:
         - breaking
-    - title: Novidades
+    - title: New features
       labels:
         - feat
-    - title: Correções
+    - title: Fixes
       labels:
         - fix
         - hotfix
-    - title: Desempenho
+    - title: Performance
       labels:
         - perf
-    - title: Documentação e specs
+    - title: Documentation and specs
       labels:
         - docs
         - spec
-    - title: Dependências, CI e manutenção
+    - title: Dependencies, CI and maintenance
       labels:
         - chore
         - ci
@@ -31,6 +31,6 @@ changelog:
         - style
         - test
         - revert
-    - title: Outras mudanças
+    - title: Other changes
       labels:
         - '*'

@@ -1,54 +1,50 @@
-# Policy do Gemini CLI (equivalente ao .claude/settings.json e ao .codex/rules/default.rules).
+# Gemini CLI policy (equivalent to .claude/settings.json and .codex/rules/default.rules).
 #
-# ATENÇÃO: o tier Workspace (.gemini/policies/ do projeto) ainda não é carregado pelo
-# Gemini CLI (google-gemini/gemini-cli#18186). Até isso mudar, este arquivo só tem efeito
-# se for copiado ou linkado no tier User:
-#   mkdir -p ~/.gemini/policies && ln -s "$PWD/.gemini/policies/project.toml" ~/.gemini/policies/<projeto>.toml
-# No tier User as regras valem para todos os projetos do desenvolvedor.
-# Enquanto isso, o .gemini/settings.json e o .geminiignore cobrem parte destas regras.
+# WARNING: the Workspace tier (the project's .gemini/policies/) is not loaded by Gemini CLI
+# yet (google-gemini/gemini-cli#18186). Until that changes, this file only takes effect
+# if copied or linked into the User tier:
+#   mkdir -p ~/.gemini/policies && ln -s "$PWD/.gemini/policies/project.toml" ~/.gemini/policies/<project>.toml
+# In the User tier the rules apply to all of the developer's projects.
+# Meanwhile, .gemini/settings.json and .geminiignore cover part of these rules.
 #
-# Prioridades: deny (900) > ask_user (500) > allow (100).
+# Priorities: deny (900) > ask_user (500) > allow (100).
 
 # =====================================================================
 # DENY
 # =====================================================================
 
-[[rule]]
-toolName = "run_shell_command"
-commandPrefix = "git push"
-decision = "deny"
-priority = 900
-denyMessage = "Push é proibido. Informe ao usuário o comando para ele executar manualmente."
+# Push, commit, issues, PRs and the board depend on the autonomy mode (ADR-011): their rules
+# are in the "autonomy" block at the end of this file, written by node scripts/autonomy.mjs.
 
 [[rule]]
 toolName = "run_shell_command"
 commandRegex = '^git\s+(reset\s+--hard|clean\s)'
 decision = "deny"
 priority = 900
-denyMessage = "Comando que descarta trabalho. Peça ao usuário para executar manualmente."
+denyMessage = "This command discards work. Ask the user to run it manually."
 
 [[rule]]
 toolName = "run_shell_command"
-# Qualquer flag recursiva, em qualquer posição (rm -rf x, rm -f -r x, rm --recursive x)
+# Any recursive flag, in any position (rm -rf x, rm -f -r x, rm --recursive x)
 commandRegex = '^rm\s+(\S+\s+)*(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(\s|$)'
 decision = "deny"
 priority = 900
-denyMessage = "Remoção recursiva proibida. Peça ao usuário para remover manualmente."
+denyMessage = "Recursive removal is forbidden. Ask the user to remove it manually."
 
-# Segredos e logs (AGENTS.md, "Não faça"). O .env.example fica liberado.
+# Secrets and logs (AGENTS.md, "Don't"). .env.example stays allowed.
 [[rule]]
 toolName = "run_shell_command"
 commandRegex = '(^|\s)(cat|head|tail|less|more|grep|rg|sed|awk|strings|xxd|base64|bat)\s(.*[\s/])?(\.env(?!\.example)|\S*\.(pem|key)(\s|$)|logs(/|\s|$))'
 decision = "deny"
 priority = 900
-denyMessage = "Arquivos .env, chaves e logs/ não podem ser lidos. Consulte o .env.example."
+denyMessage = ".env files, keys and logs/ may not be read. Check .env.example."
 
 [[rule]]
 toolName = ["read_file", "read_many_files", "grep_search", "write_file", "replace"]
 argsPattern = '"([^"]*/)?(\.env(?!\.example)[^"/]*|logs(/[^"]*)?|[^"]*\.(pem|key))"'
 decision = "deny"
 priority = 900
-denyMessage = "Arquivos .env, chaves e logs/ não podem ser lidos nem alterados."
+denyMessage = ".env files, keys and logs/ may not be read or changed."
 
 # =====================================================================
 # ASK
@@ -56,13 +52,13 @@ denyMessage = "Arquivos .env, chaves e logs/ não podem ser lidos nem alterados.
 
 [[rule]]
 toolName = "run_shell_command"
-commandPrefix = "git commit"
+commandRegex = '^gh\s+(issue\s+close|pr\s+(merge|close)|(label|release|repo|workflow)\s+(create|edit|run|delete))\b'
 decision = "ask_user"
 priority = 500
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^gh\s+(issue\s+(create|develop|comment|edit|close)|pr\s+(create|edit|comment|merge|close)|(label|release|repo|workflow)\s+(create|edit|run|delete))\b'
+commandPrefix = "node scripts/apply-profile.mjs"
 decision = "ask_user"
 priority = 500
 
@@ -78,9 +74,32 @@ priority = 500
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+(status|diff|log|show)|gh\s+(issue|pr)\s+(list|view)|gh\s+pr\s+(diff|checks)|node\s+--test)\b'
+commandRegex = '^(git\s+(status|diff|log|show)|gh\s+(issue|pr)\s+(list|view)|gh\s+pr\s+(diff|checks)|node\s+--test|node\s+scripts/(permissions|check-docs)\.mjs|node\s+scripts/version\.mjs\s+show)\b'
 decision = "allow"
 priority = 100
 
-# PREENCHER: libere aqui os comandos de verificação do projeto (lint, testes, build) e peça
-# confirmação (ask_user) para os que instalam pacotes, igual ao .claude/settings.json.
+# FILL IN: allow the project's check commands here (lint, tests, build) and ask for
+# confirmation (ask_user) for those that install packages, as in .claude/settings.json.
+
+# >>> autonomy: supervised
+# Written by node scripts/autonomy.mjs from the mode in .agents/autonomy.json (ADR-011).
+# Do not edit by hand: change the mode in scripts/autonomy.mjs.
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git push"
+decision = "deny"
+priority = 900
+denyMessage = "Supervised mode: the agent does not push. Give the user the command to run."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/board\.mjs)\b'
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^node\s+scripts/(autonomy\.mjs|setup\.mjs\s+--autonomy)\b'
+decision = "ask_user"
+priority = 500
+# <<< autonomy

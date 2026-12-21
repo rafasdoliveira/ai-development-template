@@ -1,5 +1,5 @@
-# CI do repositório. O job "scripts" testa as convenções do template (scripts/ e labels.json);
-# o job "projeto" é onde entram lint, testes e build da stack escolhida.
+# Repository CI. The "scripts" job tests the template conventions (scripts/ and labels.json);
+# the "project" job is where the chosen stack's lint, tests and build go.
 name: CI
 
 on:
@@ -17,39 +17,46 @@ permissions:
 
 jobs:
   scripts:
-    name: Scripts do repositório
-    # Repositório privado gasta os minutos do plano nos runners do GitHub; com runner próprio,
-    # troque por [self-hosted, <rótulo>] em todos os workflows
+    name: Repository scripts
+    # A private repository spends the plan minutes on GitHub runners; with a self-hosted runner,
+    # replace it with [self-hosted, <label>] in every workflow
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout do código
+      - name: Check out the code
         uses: actions/checkout@v7
 
-      - name: Configurar Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - name: Testes dos scripts
+      - name: Script tests
         run: node --test "scripts/*.test.mjs"
 
-      - name: Validar o labels.json
-        run: node scripts/labels.mjs validar
+      - name: Validate labels.json
+        run: node scripts/labels.mjs validate
 
-      - name: Tamanho do AGENTS.md
-        # Acima de 48 KB o Codex corre o risco de cortar o fim do arquivo (ADR-002)
+      # The three AI tools make the same decision for the examples in .agents/permissions.json
+      - name: Equivalent permissions
+        run: node scripts/permissions.mjs
+
+      - name: Documentation references
+        run: node scripts/check-docs.mjs
+
+      - name: AGENTS.md size
+        # Above 48 KB Codex may cut off the end of the file (ADR-002)
         run: |
-          tamanho=$(wc -c < AGENTS.md)
-          echo "AGENTS.md: $tamanho bytes"
-          test "$tamanho" -le 49152 || { echo "AGENTS.md passou de 48 KB: mova detalhes para docs/agentes/"; exit 1; }
+          size=$(wc -c < AGENTS.md)
+          echo "AGENTS.md: $size bytes"
+          test "$size" -le 49152 || { echo "AGENTS.md is over 48 KB: move details to docs/agents/"; exit 1; }
 
-  # PREENCHER: lint, checagem de tipos, testes e build do projeto. Exemplo:
-  # projeto:
-  #   name: Lint, testes e build
+  # FILL IN: the project's lint, type check, tests and build. Example:
+  # project:
+  #   name: Lint, tests and build
   #   runs-on: ubuntu-latest
   #   steps:
   #     - uses: actions/checkout@v7
-  #     - run: <instalar>
+  #     - run: <install>
   #     - run: <lint>
-  #     - run: <testes>
+  #     - run: <tests>
   #     - run: <build>

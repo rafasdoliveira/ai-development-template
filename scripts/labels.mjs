@@ -1,179 +1,177 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { ehBranchDeHotfix, partesDoTitulo, TIPOS } from './convencoes-git.mjs'
-import { ambienteDoGitHub, chamarApi, listarTudo } from './github.mjs'
+import { isHotfixBranch, titleParts, TYPES } from './git-conventions.mjs'
+import { callApi, githubEnvironment, listAll } from './github.mjs'
 
-const ARQUIVO_DE_LABELS = '.github/labels.json'
-const PREFIXO_DE_AREA = 'área: '
-const MARCAS_AUTOMATICAS = new Set(['breaking', 'hotfix', 'release', 'spec'])
-const TIPOS_AUTOMATICOS = new Set(TIPOS)
+const LABELS_FILE = '.github/labels.json'
+const AREA_PREFIX = 'area: '
+const AUTOMATIC_MARKS = new Set(['breaking', 'hotfix', 'release', 'spec'])
+const AUTOMATIC_TYPES = new Set(TYPES)
 
-// PREENCHER: como os arquivos do PR viram labels de área. Cada regra recebe o caminho e devolve
-// o nome da área (sem o prefixo) ou null. Toda área usada precisa estar no .github/labels.json
-// como "área: <nome>", senão não é aplicada. Exemplo para um projeto organizado por feature:
-//   (arquivo) => /^src\/features\/([^/]+)\//.exec(arquivo)?.[1] ?? null,
-//   (arquivo) => (arquivo.startsWith('src/shared/') ? 'shared' : null),
-export const REGRAS_DE_AREA = [(arquivo) => (arquivo.startsWith('docs/') ? 'docs' : null)]
+// FILL IN: how the PR files become area labels. Each rule takes the path and returns the area
+// name (without the prefix) or null. Every area used must be in .github/labels.json as
+// "area: <name>", or it is not applied. Example for a project organized by feature:
+//   (file) => /^src\/features\/([^/]+)\//.exec(file)?.[1] ?? null,
+//   (file) => (file.startsWith('src/shared/') ? 'shared' : null),
+export const AREA_RULES = [(file) => (file.startsWith('docs/') ? 'docs' : null)]
 
-// Só estas o workflow tira do PR; as manuais (agent, bloqueada...) ficam como estão
-export function ehAutomatica(nome) {
-  return (
-    TIPOS_AUTOMATICOS.has(nome) || MARCAS_AUTOMATICAS.has(nome) || nome.startsWith(PREFIXO_DE_AREA)
-  )
+// The workflow only removes these from a PR; manual ones (agent, blocked...) stay as they are
+export function isAutomatic(name) {
+  return AUTOMATIC_TYPES.has(name) || AUTOMATIC_MARKS.has(name) || name.startsWith(AREA_PREFIX)
 }
 
-export function validarLabels(labels) {
-  const erros = []
-  const vistas = new Set()
-  for (const { name: nome, color: cor, description: descricao } of labels) {
-    if (!nome || nome !== nome.trim()) erros.push(`Nome inválido: "${nome}"`)
-    if (vistas.has(nome)) erros.push(`Label repetida: "${nome}"`)
-    if (!/^[0-9a-f]{6}$/.test(cor ?? '')) {
-      erros.push(`Cor inválida em "${nome}": use 6 dígitos hexadecimais minúsculos, sem #`)
+export function validateLabels(labels) {
+  const errors = []
+  const seen = new Set()
+  for (const { name, color, description } of labels) {
+    if (!name || name !== name.trim()) errors.push(`Invalid name: "${name}"`)
+    if (seen.has(name)) errors.push(`Repeated label: "${name}"`)
+    if (!/^[0-9a-f]{6}$/.test(color ?? '')) {
+      errors.push(`Invalid color in "${name}": use 6 lowercase hex digits, without #`)
     }
-    if (!descricao || descricao.length > 100) {
-      erros.push(`Descrição vazia ou com mais de 100 caracteres em "${nome}"`)
+    if (!description || description.length > 100) {
+      errors.push(`Empty description or longer than 100 characters in "${name}"`)
     }
-    vistas.add(nome)
+    seen.add(name)
   }
-  for (const tipo of TIPOS) {
-    if (!vistas.has(tipo)) erros.push(`Falta a label do tipo "${tipo}" (scripts/convencoes-git.mjs)`)
+  for (const type of TYPES) {
+    if (!seen.has(type)) errors.push(`Missing the label for type "${type}" (scripts/git-conventions.mjs)`)
   }
-  for (const marca of MARCAS_AUTOMATICAS) {
-    if (!vistas.has(marca)) erros.push(`Falta a label automática "${marca}"`)
+  for (const mark of AUTOMATIC_MARKS) {
+    if (!seen.has(mark)) errors.push(`Missing the automatic label "${mark}"`)
   }
-  return erros
+  return errors
 }
 
-function areaDoArquivo(arquivo, regras) {
-  for (const regra of regras) {
-    const area = regra(arquivo)
-    if (area) return `${PREFIXO_DE_AREA}${area}`
+function fileArea(file, rules) {
+  for (const rule of rules) {
+    const area = rule(file)
+    if (area) return `${AREA_PREFIX}${area}`
   }
   return null
 }
 
-export function labelsDoPr({ titulo, origem, arquivos }, regras = REGRAS_DE_AREA) {
+export function prLabels({ title, source, files }, rules = AREA_RULES) {
   const labels = new Set()
-  const partes = partesDoTitulo(titulo, origem)
-  // O PR de release traz tudo o que entrou na develop: as áreas já estão nos PRs de cada mudança
-  if (partes?.release) return [partes.tipo, 'release']
-  if (partes) {
-    labels.add(partes.tipo)
-    if (partes.quebra) labels.add('breaking')
-    if (partes.spec) labels.add('spec')
+  const parts = titleParts(title, source)
+  // The release PR brings everything that reached develop: the areas are already on each PR
+  if (parts?.release) return [parts.type, 'release']
+  if (parts) {
+    labels.add(parts.type)
+    if (parts.breaking) labels.add('breaking')
+    if (parts.spec) labels.add('spec')
   }
-  if (ehBranchDeHotfix(origem)) labels.add('hotfix')
-  for (const arquivo of arquivos) {
-    const area = areaDoArquivo(arquivo, regras)
+  if (isHotfixBranch(source)) labels.add('hotfix')
+  for (const file of files) {
+    const area = fileArea(file, rules)
     if (area) labels.add(area)
   }
   return [...labels]
 }
 
-// Label fora das conhecidas não é aplicada: a API criaria a label sem cor nem descrição
-export function diferencaDeLabels(atuais, desejadas, conhecidas) {
-  const nomesConhecidos = new Set(conhecidas.map(({ name }) => name))
-  const validas = desejadas.filter((nome) => nomesConhecidos.has(nome))
+// A label outside the known ones is not applied: the API would create it without color or description
+export function labelDiff(current, wanted, known) {
+  const knownNames = new Set(known.map(({ name }) => name))
+  const valid = wanted.filter((name) => knownNames.has(name))
   return {
-    adicionar: validas.filter((nome) => !atuais.includes(nome)),
-    remover: atuais.filter((nome) => ehAutomatica(nome) && !validas.includes(nome)),
+    add: valid.filter((name) => !current.includes(name)),
+    remove: current.filter((name) => isAutomatic(name) && !valid.includes(name)),
   }
 }
 
-export function planoDeSincronizacao(doArquivo, doGitHub) {
-  const existentes = new Map(doGitHub.map((label) => [label.name, label]))
-  const nomesDoArquivo = new Set(doArquivo.map(({ name }) => name))
+export function syncPlan(fromFile, fromGitHub) {
+  const existing = new Map(fromGitHub.map((label) => [label.name, label]))
+  const fileNames = new Set(fromFile.map(({ name }) => name))
   return {
-    criar: doArquivo.filter(({ name }) => !existentes.has(name)),
-    atualizar: doArquivo.filter(({ name, color, description }) => {
-      const atual = existentes.get(name)
-      return atual && (atual.color !== color || (atual.description ?? '') !== description)
+    create: fromFile.filter(({ name }) => !existing.has(name)),
+    update: fromFile.filter(({ name, color, description }) => {
+      const current = existing.get(name)
+      return current && (current.color !== color || (current.description ?? '') !== description)
     }),
-    soNoGitHub: doGitHub.filter(({ name }) => !nomesDoArquivo.has(name)).map(({ name }) => name),
+    onlyOnGitHub: fromGitHub.filter(({ name }) => !fileNames.has(name)).map(({ name }) => name),
   }
 }
 
-async function sincronizar(conhecidas) {
-  const { token, repositorio } = ambienteDoGitHub()
-  const doGitHub = await listarTudo(`/repos/${repositorio}/labels`, token)
-  const { criar, atualizar, soNoGitHub } = planoDeSincronizacao(conhecidas, doGitHub)
+async function sync(known) {
+  const { token, repository } = githubEnvironment()
+  const fromGitHub = await listAll(`/repos/${repository}/labels`, token)
+  const { create, update, onlyOnGitHub } = syncPlan(known, fromGitHub)
 
-  for (const { name, color, description } of criar) {
-    await chamarApi(`/repos/${repositorio}/labels`, token, {
+  for (const { name, color, description } of create) {
+    await callApi(`/repos/${repository}/labels`, token, {
       method: 'POST',
       body: JSON.stringify({ name, color, description }),
     })
-    process.stdout.write(`Criada: ${name}\n`)
+    process.stdout.write(`Created: ${name}\n`)
   }
-  for (const { name, color, description } of atualizar) {
-    await chamarApi(`/repos/${repositorio}/labels/${encodeURIComponent(name)}`, token, {
+  for (const { name, color, description } of update) {
+    await callApi(`/repos/${repository}/labels/${encodeURIComponent(name)}`, token, {
       method: 'PATCH',
       body: JSON.stringify({ color, description }),
     })
-    process.stdout.write(`Atualizada: ${name}\n`)
+    process.stdout.write(`Updated: ${name}\n`)
   }
-  if (criar.length + atualizar.length === 0) process.stdout.write('Labels já sincronizadas.\n')
-  if (soNoGitHub.length > 0) {
+  if (create.length + update.length === 0) process.stdout.write('Labels already in sync.\n')
+  if (onlyOnGitHub.length > 0) {
     process.stdout.write(
-      `Só no GitHub (não apagadas; inclua no labels.json ou apague à mão): ${soNoGitHub.join(', ')}\n`,
+      `Only on GitHub (not deleted; add them to labels.json or delete them by hand): ${onlyOnGitHub.join(', ')}\n`,
     )
   }
 }
 
-async function aplicarNoPr(conhecidas, numero, titulo, origem, listaDeArquivos) {
-  const { token, repositorio } = ambienteDoGitHub()
-  const arquivos = readFileSync(listaDeArquivos, 'utf8').split('\n').filter(Boolean)
-  const caminho = `/repos/${repositorio}/issues/${numero}/labels`
-  const atuais = (await listarTudo(caminho, token)).map(({ name }) => name)
-  const desejadas = labelsDoPr({ titulo, origem, arquivos })
-  // Só as que já existem no GitHub: a label nova do labels.json nasce na sincronização, depois do
-  // merge, com cor e descrição
-  const doGitHub = new Set(
-    (await listarTudo(`/repos/${repositorio}/labels`, token)).map(({ name }) => name),
+async function applyToPr(known, number, title, source, fileList) {
+  const { token, repository } = githubEnvironment()
+  const files = readFileSync(fileList, 'utf8').split('\n').filter(Boolean)
+  const route = `/repos/${repository}/issues/${number}/labels`
+  const current = (await listAll(route, token)).map(({ name }) => name)
+  const wanted = prLabels({ title, source, files })
+  // Only the ones that already exist on GitHub: a new label in labels.json is born in the sync,
+  // after the merge, with color and description
+  const fromGitHub = new Set(
+    (await listAll(`/repos/${repository}/labels`, token)).map(({ name }) => name),
   )
-  const existentes = conhecidas.filter(({ name }) => doGitHub.has(name))
-  const { adicionar, remover } = diferencaDeLabels(atuais, desejadas, existentes)
+  const existing = known.filter(({ name }) => fromGitHub.has(name))
+  const { add, remove } = labelDiff(current, wanted, existing)
 
-  if (adicionar.length > 0) {
-    await chamarApi(caminho, token, { method: 'POST', body: JSON.stringify({ labels: adicionar }) })
+  if (add.length > 0) {
+    await callApi(route, token, { method: 'POST', body: JSON.stringify({ labels: add }) })
   }
-  for (const nome of remover) {
-    await chamarApi(`${caminho}/${encodeURIComponent(nome)}`, token, { method: 'DELETE' })
+  for (const name of remove) {
+    await callApi(`${route}/${encodeURIComponent(name)}`, token, { method: 'DELETE' })
   }
   process.stdout.write(
-    adicionar.length + remover.length === 0
-      ? 'Labels já corretas.\n'
-      : `Adicionadas: ${adicionar.join(', ') || 'nenhuma'} · Removidas: ${remover.join(', ') || 'nenhuma'}\n`,
+    add.length + remove.length === 0
+      ? 'Labels already correct.\n'
+      : `Added: ${add.join(', ') || 'none'} · Removed: ${remove.join(', ') || 'none'}\n`,
   )
 }
 
-async function principal() {
-  const [comando, ...argumentos] = process.argv.slice(2)
-  const conhecidas = JSON.parse(readFileSync(ARQUIVO_DE_LABELS, 'utf8'))
+async function main() {
+  const [command, ...args] = process.argv.slice(2)
+  const known = JSON.parse(readFileSync(LABELS_FILE, 'utf8'))
 
-  if (comando === 'validar') {
-    const erros = validarLabels(conhecidas)
-    if (erros.length === 0) return process.stdout.write('labels.json válido.\n')
-    process.stderr.write(`${erros.join('\n')}\n`)
+  if (command === 'validate') {
+    const errors = validateLabels(known)
+    if (errors.length === 0) return process.stdout.write('labels.json is valid.\n')
+    process.stderr.write(`${errors.join('\n')}\n`)
     process.exit(1)
   }
-  if (comando === 'sincronizar') return sincronizar(conhecidas)
-  if (comando === 'pr' && argumentos.length === 4) return aplicarNoPr(conhecidas, ...argumentos)
+  if (command === 'sync') return sync(known)
+  if (command === 'pr' && args.length === 4) return applyToPr(known, ...args)
 
   process.stderr.write(
-    'Uso:\n' +
-      '  node scripts/labels.mjs validar\n' +
-      '  node scripts/labels.mjs sincronizar\n' +
-      '  node scripts/labels.mjs pr <número> "<título>" <origem> <arquivo com a lista de arquivos>\n',
+    'Usage:\n' +
+      '  node scripts/labels.mjs validate\n' +
+      '  node scripts/labels.mjs sync\n' +
+      '  node scripts/labels.mjs pr <number> "<title>" <source branch> <file with the file list>\n',
   )
   process.exit(2)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  principal().catch((erro) => {
-    process.stderr.write(`${erro.message}\n`)
+  main().catch((error) => {
+    process.stderr.write(`${error.message}\n`)
     process.exit(1)
   })
 }
