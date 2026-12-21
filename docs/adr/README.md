@@ -21,3 +21,4 @@ ADRs 001 to 019 are reserved for the template and apply to every project created
 | [011](ADR-011-choose-supervised-or-autonomous-agents-at-setup.md)          | Choose at setup whether the agents work supervised or autonomously                  | accepted |
 | [012](ADR-012-any-team-member-accepts-adrs-and-approves-specs.md)          | Let any team member accept ADRs and approve specs, the author included              | accepted |
 | [013](ADR-013-describe-the-architecture-with-c4-diagrams-in-mermaid.md)    | Describe the architecture with C4 diagrams in Mermaid, updated in the same PR       | accepted |
+| [014](ADR-014-update-projects-from-the-template-by-three-way-comparison.md) | Record the template version in each project and update it by three-way comparison | accepted |

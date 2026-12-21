@@ -21,7 +21,7 @@ For each section with `FILL IN`, write what the code shows and delete the commen
 - **Overview, Stack, Structure:** verifiable facts (versions from the manifests, folders that exist, import rules the code respects).
 - **Commands:** only commands that exist (manifest scripts, Makefile, tasks). Run the check commands once to confirm they work; the test command must finish by itself (no watch mode).
 - **Conventions, Tests, Sensitive data:** rules the code already follows, in verifiable sentences. If two patterns coexist, ask the owner which one applies and record the other in `docs/agents/current-state.md`.
-- **Verification (step 4) and Versions (step 7):** the commands in order and what happens after the release. If the project version lives in a manifest (`package.json`, `pyproject.toml`, `pom.xml`...), delete the template's `VERSION`; otherwise, adjust its value. Check with `node scripts/version.mjs show`.
+- **Verification (step 4) and Versions (step 7):** the commands in order and what happens after the release. If the project version lives in a manifest (`package.json`, `pyproject.toml`, `pom.xml`...), delete the template's `VERSION`; otherwise, adjust its value. Check with `node scripts/version.mjs show`. Keep `.template-version` as it came (ADR-014) and delete the `docs/metrics/*.json` files, which are the template's.
 
 Keep the tone and format of the rest of the file: short lists, concrete rules, without repeating what is already written. The file must stay below 48 KB; a long detail goes to `docs/agents/<topic>.md`, with a row in the "References" table.
 
