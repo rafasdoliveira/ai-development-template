@@ -16,6 +16,7 @@
   { "name": "hotfix", "color": "e11d21", "description": "Urgent fix branched from main" },
   { "name": "release", "color": "ededed", "description": "PR from develop to main with the version" },
   { "name": "agent", "color": "c5def5", "description": "Opened by an AI agent" },
+  { "name": "template", "color": "5319e7", "description": "Fixes a defect that came from the template" },
   { "name": "blocked", "color": "000000", "description": "Depends on something outside this issue" },
   { "name": "priority: high", "color": "b60205", "description": "High priority" },
   { "name": "priority: medium", "color": "fbca04", "description": "Medium priority" },

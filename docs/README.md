@@ -7,6 +7,7 @@
 | `architecture/` | **How** the system is put together: C4 context, container and component diagrams                     | `templates/c4.md`                                              |
 | `adr/`          | **Why** the system is built one way: decisions, alternatives and costs                                 | `templates/adr.md`                                             |
 | `postmortems/`  | **What** failed, the cause and where to fix it                                                         | `templates/postmortem.md`                                      |
+| `metrics/`      | **How well** the process, the deliveries and the template are doing, by version                        | —                                                              |
 | `agents/`       | Support for AI agents: current state, code map and tools                                               | —                                                              |
 | `templates/`    | Templates for the documents above, the user story body included                                       | —                                                              |
 
