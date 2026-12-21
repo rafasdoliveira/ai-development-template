@@ -31,6 +31,13 @@ decision = "deny"
 priority = 900
 denyMessage = "Recursive removal is forbidden. Ask the user to remove it manually."
 
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '^gh\s+pr\s+review\b'
+decision = "deny"
+priority = 900
+denyMessage = "Approving and requesting changes belong to people. To record a review: node scripts/record-review.mjs."
+
 # Secrets and logs (AGENTS.md, "Don't"). .env.example stays allowed.
 [[rule]]
 toolName = "run_shell_command"
@@ -93,7 +100,7 @@ denyMessage = "Supervised mode: the agent does not push. Give the user the comma
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/board\.mjs)\b'
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review|gh-write)\.mjs)\b'
 decision = "ask_user"
 priority = 500
 

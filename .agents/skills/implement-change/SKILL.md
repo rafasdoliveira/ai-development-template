@@ -15,7 +15,7 @@ Before changing any file, make sure the task has its issue and branch, following
 
 - If you are already on a `<N>-<slug>` branch tied to the task's issue, go ahead and keep the number `<N>`.
 - Otherwise, look for the issue (`gh issue list --state open --search ...`). If the user cited a number, check it with `gh issue view <N>`.
-- Without an issue, write the title, type and acceptance criteria following `AGENTS.md` and create it with `gh issue create`. Then create the branch with `gh issue develop <N> --base develop --name <N>-<slug> --checkout`.
+- Without an issue, write the title, type and acceptance criteria following `AGENTS.md` and create it with `node scripts/gh-write.mjs issue create`. Then create the branch with `gh issue develop <N> --base develop --name <N>-<slug> --checkout`.
 - Move the issue to "in-progress" on the board: `node scripts/board.mjs move <N> in-progress --size <S> --iteration current --start today`, with `--priority <P>` if the owner gave it (size scale in "Board" in `AGENTS.md`).
 - If `gh` is not installed or authenticated (the board needs the `project` scope: `gh auth refresh -s project`), the board is not configured yet, or the user prefers not to create the issue now, do not block the task: say so and go on; note in the final summary what is pending (issue, branch, board, PR).
 - If the working tree has uncommitted changes from another task, warn before switching branches.
@@ -73,13 +73,19 @@ End with a short summary containing:
 - The task's issue (`#<N>`) and branch.
 - The link to the PR opened (autonomous) or the commands for the user (supervised).
 
+### Criteria and review
+
+- **Criteria:** go through the acceptance criteria of the issue one by one. Tick (`- [x]`) only the ones a test or a manual check you made proves: read the current body (`gh issue view <N> --json body --jq .body`), change only the marks and send it back (`node scripts/gh-write.mjs issue edit <N> --body-file <file>`). In the PR, list each criterion with its proof. One you could not prove stays unticked, with the reason in the PR and in the summary: never tick by assumption.
+- **Review:** write to a file outside the repository what the review pointed out, what was fixed and what was left, with the reason. If it found nothing, say so and what was checked. If no review was made, say that instead of recording one. With the PR open, run `node scripts/record-review.mjs <PR> <file>`.
+
 With green verification, close the task (steps 5 and 6 of the "Workflow" in `AGENTS.md`), as the autonomy mode in `.agents/autonomy.json` allows (ADR-011). In **autonomous** mode, run these steps yourself:
 
 1. Commit in the `<type>(#<N>): <description>` format, without `Co-Authored-By` or any other AI agent mark.
 2. `git push -u origin <N>-<slug>` (never to `main`, never with `--force`).
-3. `gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>`, following `.github/pull_request_template.md`, with `Closes #<N>`.
-4. Relevant decisions go in a comment on the issue (`gh issue comment <N> --body-file <file>`).
+3. `node scripts/gh-write.mjs pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>`, following `.github/pull_request_template.md`, with `Closes #<N>`.
+4. Tick the proven criteria in the issue and record the review on the PR, as above.
+5. Relevant decisions go in a comment on the issue (`node scripts/gh-write.mjs issue comment <N> --body-file <file>`).
 
-In **supervised** mode, stop before the commit: commit only if the user asks, and give the push and `gh pr create` commands above, already filled in, instead of running them.
+In **supervised** mode, stop before the commit: commit only if the user asks, and give the push, `node scripts/gh-write.mjs pr create` and `node scripts/record-review.mjs` commands, already filled in, instead of running them. Ticking the criteria asks for confirmation.
 
 With failing verification, do not open the PR: report what failed. The merge is the owner's.

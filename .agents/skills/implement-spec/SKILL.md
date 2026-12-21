@@ -71,8 +71,9 @@ During implementation:
    - **Status:** "implemented" (or keep "approved" if a criterion is pending), also in `docs/specs/README.md`;
    - append an `## Implementation` section, with the branch and the `Criterion | Test | Status` table (✅ passed, ⏸ blocked by a question, 👁 manual check), plus notes on the manual check.
 4. Update `docs/agents/current-state.md` and `docs/agents/code-map.md` with what the delivery changed, briefly, pointing to the spec instead of repeating the criteria, and the C4 diagram in `docs/architecture/` if a container, an external system or a relationship changed.
-5. Update the spec's line in the story's "Specs" section to "(implemented)" (`gh issue edit <story> --body-file <file>`).
-6. In **autonomous** mode (`.agents/autonomy.json`, ADR-011), commit (or several commits, one per step that makes sense on its own) in the `<type>(#<N>): <description>` format; in **supervised** mode, only if the user asks.
+5. Update the spec's line in the story's "Specs" section to "(implemented)" (`node scripts/gh-write.mjs issue edit <story> --body-file <file>`).
+6. Tick in the issue each `AC-N` with a passing test or a manual check you made, and leave the others unticked ("Criteria and review" in the `implement-change` skill).
+7. In **autonomous** mode (`.agents/autonomy.json`, ADR-011), commit (or several commits, one per step that makes sense on its own) in the `<type>(#<N>): <description>` format; in **supervised** mode, only if the user asks.
 
 ## Final report
 
@@ -89,4 +90,4 @@ During implementation:
 **Issue and branch:** #<N>, <N>-<slug>
 ```
 
-Then follow step 6 of the "Workflow" in `AGENTS.md` (in supervised mode, give the commands to the user instead of running them): push the branch and `gh pr create`, with the title `<type>(#<N>): <spec title>` and the body following the PR template, containing "Implements SPEC-NNN: AC-1, AC-2, ...", `Closes #<N>` and, if this is the story's last spec (no other sub-issue of it open and no spec of it left to implement), `Closes #<story>`. End with the PR link; the merge is the owner's.
+Then follow step 6 of the "Workflow" in `AGENTS.md` (in supervised mode, give the commands to the user instead of running them): push the branch and `node scripts/gh-write.mjs pr create`, with the title `<type>(#<N>): <spec title>` and the body following the PR template, containing "Implements SPEC-NNN: AC-1, AC-2, ...", `Closes #<N>` and, if this is the story's last spec (no other sub-issue of it open and no spec of it left to implement), `Closes #<story>`. With the PR open, record the review of step 2 with `node scripts/record-review.mjs <PR> <file>`. End with the PR link; the merge is the owner's.
