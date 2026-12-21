@@ -34,6 +34,7 @@ describe('isRepositoryPath', () => {
     ['docs/specs/SPEC-NNN-<slug>.md', false],
     ['docs/*.md', false],
     ['AGENTS.md', false],
+    ['docs/node_modules/next/dist/docs/', false],
     ['https://github.com/a/b', false],
     ['../another-repository/x', false],
   ]) {

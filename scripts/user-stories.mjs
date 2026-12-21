@@ -66,18 +66,41 @@ export function storyIssue(issues, id) {
   return issues.find(({ title }) => storyId(title ?? '') === id)?.number ?? null
 }
 
+// The lists filtered by label lag behind a story created seconds before, and its number would be
+// given again. latest is the unfiltered list of issues from the API, which has it: from there come
+// the issues with the label or already with a US-NNN title
+export function mergeStories(byLabel, latest) {
+  const stories = new Map(byLabel.map(({ number, title }) => [number, { number, title }]))
+  for (const { number, title, labels = [], pull_request: pullRequest } of latest) {
+    if (pullRequest) continue
+    if (storyId(title) === null && !labels.some(({ name }) => name === STORY_LABEL)) continue
+    stories.set(number, { number, title })
+  }
+  return [...stories.values()].sort((a, b) => a.number - b.number)
+}
+
+const LATEST_ISSUES = 'issues?state=all&sort=created&direction=desc&per_page=100'
+
 function localStories() {
   const output = execFileSync(
     'gh',
     ['issue', 'list', '--label', STORY_LABEL, '--state', 'all', '--limit', '10000', '--json', 'number,title'],
     { encoding: 'utf8' },
   )
-  return JSON.parse(output)
+  const latest = execFileSync('gh', ['api', `repos/{owner}/{repo}/${LATEST_ISSUES}`], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
+  return mergeStories(JSON.parse(output), JSON.parse(latest))
 }
 
 async function remoteStories(repository, token) {
   const issues = await listAll(`/repos/${repository}/issues?state=all&labels=${STORY_LABEL}`, token)
-  return issues.filter((issue) => !issue.pull_request).map(({ number, title }) => ({ number, title }))
+  const latest = await callApi(`/repos/${repository}/${LATEST_ISSUES}`, token)
+  return mergeStories(
+    issues.filter((issue) => !issue.pull_request),
+    latest,
+  )
 }
 
 async function main() {

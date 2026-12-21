@@ -42,6 +42,8 @@ export function isRepositoryPath(text, rootEntries) {
     return false
   }
   if (!text.includes('/') || /^[a-z]+:\/\//i.test(text)) return false
+  // Installed dependencies are not in the repository: they only exist after the install
+  if (text.split('/').includes('node_modules')) return false
   return rootEntries.has(text.split('/')[0])
 }
 

@@ -1,5 +1,9 @@
 {
   "description": "Node.js and TypeScript with npm, pnpm or yarn",
+  "variants": {
+    "npm": ["package-lock.json"],
+    "pnpm": ["pnpm-lock.yaml"]
+  },
   "commands": {
     "block": [
       "npm publish",
@@ -64,5 +68,10 @@
   ],
   "dependabot": [
     "npm"
-  ]
+  ],
+  "dependabotGroups": {
+    "npm": {
+      "react": ["react", "react-dom", "@types/react", "@types/react-dom"]
+    }
+  }
 }
