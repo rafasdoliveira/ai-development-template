@@ -15,7 +15,7 @@ Save it once per version, in the PR that bumps the version: the next measurement
 | Question | Indicator | Target | How it is counted |
 | -------- | --------- | ------ | ----------------- |
 | Process | Criteria ticked in closed issues | >= 95% | Items of "Acceptance criteria" (the whole body without that section); issues closed as not planned are left out |
-| Process | `feat` PRs with a recorded review | 100% | At least one review on the PR. The author cannot approve their own PR, but can record a review: `gh pr review <N> --comment --body-file <file>` |
+| Process | `feat` PRs with a recorded review | 100% | At least one review on the PR, by a person or recorded by `node scripts/record-review.mjs <PR> <file>`. It shows that the review step happened, not that a person approved the code |
 | Process | PRs merged with a failing repository check | 0% | Latest run of each check of the workflows in `.github/workflows/`, on the last commit |
 | Process | PRs merged with a failing external check | trend | The same, for other services (code analysis, hosting previews) |
 | Quality | PRs whose first CI run is green | >= 90% | The first `ci.yml` run of the PR that finished; one that needed another attempt does not count as green |

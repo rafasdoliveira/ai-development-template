@@ -57,6 +57,7 @@ mode) and how to run a single file. -->
 | Update from the template  | `node scripts/sync-template.mjs` (shows what would change; `--write` updates) |
 | Next user story number    | `node scripts/user-stories.mjs next`      |
 | Measure process and quality | `node scripts/metrics.mjs` (`--save` keeps the result of the version) |
+| Record the review on the PR | `node scripts/record-review.mjs <PR> <file>` |
 | Move an issue on the board | `node scripts/board.mjs move <N> <column> [--<field> <value>]...` |
 
 `node scripts/setup.mjs` runs once per clone: it enables the hooks in `.githooks/`, creates the `.claude/skills` link and, while the project has not chosen the agents' autonomy mode, asks for it (see "AI agents"). The scripts in `scripts/` are plain Node (22+), without dependencies, so they work with any stack.
@@ -128,6 +129,8 @@ How much the agent does on its own is the project's choice, in `.agents/autonomy
 | `git commit`                                                                             | asks; only when the user asks | at the end of each step with green verification |
 | `git push` of the task's branch                                                          | blocked: give the user the command | allowed |
 | `gh issue create`, `develop`, `comment`, `edit`; `gh pr create`, `edit`, `comment`, `ready` | asks                  | allowed    |
+| Recording the review on the PR: `node scripts/record-review.mjs`                         | asks                  | allowed    |
+| Approving a PR or requesting changes (`gh pr review`)                                    | blocked               | blocked    |
 | Board: `node scripts/board.mjs`, `gh project item-add`, `item-edit`                      | asks                  | allowed    |
 | Push to `main`, force push, deleting a remote branch, `git reset --hard`, recursive removal | blocked               | blocked    |
 | Merging or closing a PR, closing an issue, labels, releases, workflows, repository settings, editing `.github/` and `.githooks/` | asks | asks |
@@ -227,6 +230,8 @@ gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>
 
 - The `pr-conventions.yml` workflow checks the title (`<type>(#<N>): <summary>`; several numbers as `(#106, #107)`), the branch name and the target: PRs only to `develop`, and to `main` only from `develop` or `hotfix/*`. Exceptions to `(#<N>)` in the title: the spec PR (`docs(spec-NNN): ...`, which may only touch `docs/`), the Dependabot one (`<type>(deps): ...`) and the release one (`chore(release): vX.Y.Z`, only from `develop`)
 - PR labels: the `pr-labels.yml` workflow applies the type (from the title), `breaking` (from the `!`), `spec`, `hotfix` and `release` by itself. Manual ones (`agent`, `blocked`...) stay. The repository labels live in `.github/labels.json`, synced by `sync-labels.yml`; a new label goes into that file
+- **Criteria:** tick each acceptance criterion of the issue only when a test or a manual check proves it, and list criterion and proof in the "Acceptance criteria" section of the PR. One without proof stays unticked and is reported as pending
+- **Review:** the result of the `code-reviewer` agent goes on the PR, also when it found nothing: `node scripts/record-review.mjs <PR> <file>`. It is a comment, never an approval; `gh pr review` is blocked for agents
 - `Closes #<N>` in the body ties the PR to the issue. The PR of a story's last spec also carries `Closes #<story>`; the spec PR carries only `Refs #<story>`
 - End the task with the PR link
 - Relevant decisions made during the task are recorded in a comment on the issue (`gh issue comment <N> --body-file <file>`)

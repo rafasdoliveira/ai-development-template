@@ -26,6 +26,7 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `scripts/spec-issues.mjs`   | Creates the issue of each approved spec, as a sub-issue of its user story        |
 | `scripts/user-stories.mjs`  | Next `US-NNN` and numbering of the user stories opened without one               |
 | `scripts/board.mjs`         | Moves issues on the board and fills in their fields                              |
+| `scripts/record-review.mjs` | Records the result of the code review step on the PR, only as a comment          |
 | `scripts/sync-template.mjs` | Updates the project from a release of the template (ADR-014)                     |
 | `.template-version`         | The template version the project came from; in the template, its own version      |
 | `scripts/metrics.mjs`       | Measures the process, the quality of the deliveries and the template, through `gh` |

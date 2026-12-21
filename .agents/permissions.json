@@ -10,7 +10,10 @@
       "rm -r tmp",
       "rm -f -r dist",
       "cat .env",
-      "tail .env.production"
+      "tail .env.production",
+      "gh pr review 3 --approve",
+      "gh pr review 3 --request-changes --body x",
+      "gh pr review --approve 3"
     ],
     "ask": [
       "gh issue close 1",
