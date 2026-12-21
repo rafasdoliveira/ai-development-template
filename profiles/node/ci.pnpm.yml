@@ -1,0 +1,30 @@
+  node-project:
+    name: Lint, tests and build (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: {{dir}}.nvmrc
+
+      # The version comes from "packageManager" in package.json
+      - name: Set up pnpm
+        run: npm install --global "$(node -p 'require("./package.json").packageManager.split("+")[0]')"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run --if-present lint
+
+      - name: Type check
+        run: pnpm run --if-present typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm run --if-present build

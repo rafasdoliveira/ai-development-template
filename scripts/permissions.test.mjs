@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
+import { applyClaude, MODES } from './autonomy.mjs'
 import {
   checkPermissions,
   claudeDecision,
@@ -176,23 +177,28 @@ describe('checkPermissions', () => {
     assert.deepEqual(mismatches, [])
   })
 
-  it('points to the tool that differs when a permission changes in only one', () => {
-    // Arrange
-    const settings = readSettings(ROOT)
-    settings.claude.permissions.deny = settings.claude.permissions.deny.filter(
-      (entry) => !entry.startsWith('Bash(git push'),
-    )
-    const examples = { commands: { block: ['git push origin main'] } }
+  // The project chooses the mode, so the test cannot depend on the one in the repository
+  for (const mode of Object.keys(MODES)) {
+    it(`points to the tool that differs when a permission changes in only one (${mode})`, () => {
+      // Arrange
+      const settings = readSettings(ROOT)
+      settings.claude = applyClaude(settings.claude, mode)
+      const withoutGitPush = (entries) => entries.filter((entry) => !entry.startsWith('Bash(git push'))
+      const { permissions } = settings.claude
+      permissions.deny = withoutGitPush(permissions.deny)
+      permissions.allow = withoutGitPush(permissions.allow)
+      const examples = { commands: { block: ['git push origin main'] } }
 
-    // Act
-    const [mismatch] = checkPermissions(settings, examples)
+      // Act
+      const [mismatch] = checkPermissions(settings, examples)
 
-    // Assert
-    assert.deepEqual(mismatch.decisions, {
-      'Claude Code (Bash)': 'ask',
-      Codex: 'block',
-      'Gemini CLI': 'block',
-      'Claude Code (PowerShell)': 'block',
+      // Assert
+      assert.deepEqual(mismatch.decisions, {
+        'Claude Code (Bash)': 'ask',
+        Codex: 'block',
+        'Gemini CLI': 'block',
+        'Claude Code (PowerShell)': 'block',
+      })
     })
-  })
+  }
 })

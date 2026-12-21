@@ -4,7 +4,11 @@ Node.js and TypeScript, with npm, pnpm or yarn.
 
 ```bash
 node scripts/apply-profile.mjs node
+node scripts/apply-profile.mjs node --dir landing-page        # the app is in a subfolder
+node scripts/apply-profile.mjs node --variant pnpm --service postgres
 ```
+
+The options are explained in `profiles/README.md`.
 
 ## What it adds
 
@@ -12,7 +16,7 @@ node scripts/apply-profile.mjs node
 - **`.gitignore`:** `node_modules/`, build outputs, coverage and caches.
 - **pre-commit:** runs `lint-staged`, if the project has it installed.
 - **Dependabot:** the `npm` ecosystem (also covers pnpm and yarn).
-- **CI:** the `node-project` job with `npm ci`, lint, type check, tests and build (missing scripts are skipped with `--if-present`, except `test`). It uses the `.nvmrc` version; without one, replace `node-version-file` with `node-version`.
+- **CI:** the `node-project` job, for npm or pnpm (chosen by the lockfile), with install, lint, type check, tests and build (missing scripts are skipped with `--if-present`, except `test`). It uses the `.nvmrc` version; without one, replace `node-version-file` with `node-version`. pnpm needs `packageManager` in `package.json`; for yarn, adjust the job by hand.
 
 ## After applying
 

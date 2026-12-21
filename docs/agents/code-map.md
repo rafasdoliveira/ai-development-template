@@ -33,7 +33,7 @@ One row per relevant file or folder, saying what it does in a few words. Test fi
 | `scripts/check-docs.mjs`    | Checks that every file cited in the documentation exists                         |
 | `scripts/toml.mjs`          | Minimal TOML reader used by the scripts                                          |
 | `scripts/apply-profile.mjs` | Applies a profile from `profiles/` to the AI tools, hooks, Dependabot and CI     |
-| `profiles/`                 | Stack profiles (`node`, `python`, `java`) and the template to create others      |
+| `profiles/`                 | Stack profiles (`node`, `python`, `java`), CI services and the template to create others |
 | `.agents/permissions.json`  | Examples of the expected decision in the AI tools                                |
 | `docs/`                     | Specs, architecture (C4), ADRs, postmortems, templates and these support documents |
 

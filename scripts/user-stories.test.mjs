@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 
 import {
   formatId,
+  mergeStories,
   nextStoryId,
   numberedTitle,
   planNumbers,
@@ -53,6 +54,42 @@ describe('nextStoryId', () => {
 
     // Assert
     assert.equal(id, 'US-001')
+  })
+})
+
+describe('mergeStories', () => {
+  it('includes a story just created that the list by label does not have yet', () => {
+    // Arrange
+    const byLabel = [{ number: 11, title: 'US-001: a' }]
+    const latest = [
+      { number: 12, title: 'US-002: b', labels: [{ name: 'user-story' }] },
+      { number: 11, title: 'US-001: a', labels: [{ name: 'user-story' }] },
+    ]
+
+    // Act
+    const stories = mergeStories(byLabel, latest)
+
+    // Assert
+    assert.deepEqual(stories, [
+      { number: 11, title: 'US-001: a' },
+      { number: 12, title: 'US-002: b' },
+    ])
+  })
+
+  it('leaves out pull requests and issues that are not stories', () => {
+    // Arrange
+    const latest = [
+      { number: 20, title: 'feat: export', labels: [{ name: 'feat' }] },
+      { number: 21, title: 'US-009: a pull request', labels: [{ name: 'user-story' }], pull_request: {} },
+      { number: 22, title: 'story: no number yet', labels: [{ name: 'user-story' }] },
+      { number: 23, title: 'US-004: without the label', labels: [] },
+    ]
+
+    // Act
+    const stories = mergeStories([], latest)
+
+    // Assert
+    assert.deepEqual(stories.map(({ number }) => number), [22, 23])
   })
 })
 

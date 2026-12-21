@@ -8,6 +8,7 @@ import { checkPermissions, readSettings } from './permissions.mjs'
 // in each AI tool's format and appends the .gitignore, hook, Dependabot and CI snippets.
 // Idempotent: each snippet sits between markers, and a profile already applied is not repeated.
 export const PROFILES_FOLDER = 'profiles'
+const SERVICES_FOLDER = '_services'
 const CLAUDE_DECISIONS = { block: 'deny', ask: 'ask', allow: 'allow' }
 const CODEX_DECISIONS = { block: 'forbidden', ask: 'prompt', allow: 'allow' }
 const GEMINI_DECISIONS = {
@@ -25,15 +26,93 @@ const CODEX_FILES_TABLE = /^\[permissions\.[^\]]+\.filesystem\.":workspace_roots
 const opening = (name) => `>>> profile: ${name}`
 const closing = (name) => `<<< profile: ${name}`
 
-export function readProfile(root, name) {
+// The app folder goes into YAML and sh: only a simple relative path is accepted
+export function normalizeDir(dir) {
+  const normalized = path.posix.normalize(dir.replaceAll('\\', '/')).replace(/\/$/, '')
+  if (normalized === '.') return ''
+  if (!/^[\w@][\w.@/-]*$/.test(normalized)) {
+    throw new Error(`Invalid folder "${dir}": use a path inside the repository, e.g. apps/site`)
+  }
+  return normalized
+}
+
+export function readArguments(args) {
+  const options = { name: undefined, dir: '', variant: undefined, services: [] }
+  const rest = [...args]
+  while (rest.length > 0) {
+    const arg = rest.shift()
+    if (!arg.startsWith('--')) {
+      if (options.name) throw new Error(`One profile at a time: "${options.name}" or "${arg}"`)
+      options.name = arg
+      continue
+    }
+    if (!['--dir', '--variant', '--service'].includes(arg)) throw new Error(`Unknown option ${arg}`)
+    const value = rest.shift()
+    if (!value || value.startsWith('--')) throw new Error(`${arg} needs a value`)
+    if (arg === '--dir') options.dir = normalizeDir(value)
+    if (arg === '--variant') options.variant = value
+    if (arg === '--service') options.services.push(value)
+  }
+  return options
+}
+
+// The variant asked for or, without one, the one whose lockfile is in the app folder or at the
+// root; with no lockfile, the first of the profile. null in a profile without variants
+export function chooseVariant(root, profile, { dir = '', variant } = {}) {
+  const variants = Object.entries(profile.variants ?? {})
+  if (variant !== undefined && !variants.some(([name]) => name === variant)) {
+    const available = variants.map(([name]) => name).join(', ') || 'none'
+    throw new Error(`Variant "${variant}" does not exist in ${profile.name}. Available: ${available}`)
+  }
+  if (variant !== undefined) return variant
+  for (const folder of [dir, '']) {
+    const found = variants.find(([, lockfiles]) =>
+      lockfiles.some((lockfile) => existsSync(path.join(root, folder, lockfile))),
+    )
+    if (found) return found[0]
+  }
+  return variants[0]?.[0] ?? null
+}
+
+function readService(root, name) {
+  const folder = path.join(root, PROFILES_FOLDER, SERVICES_FOLDER)
+  const available = existsSync(folder)
+    ? readdirSync(folder).filter((file) => file.endsWith('.yml')).map((file) => file.slice(0, -4))
+    : []
+  if (!available.includes(name)) {
+    throw new Error(`Service "${name}" does not exist. Available: ${available.sort().join(', ')}`)
+  }
+  return readFileSync(path.join(folder, `${name}.yml`), 'utf8').trimEnd()
+}
+
+// {{dir}} becomes the app folder with a final slash, or nothing at the root; the folder of the
+// commands and the services go right after runs-on
+export function ciJob(ci, { dir = '', services = [] } = {}) {
+  const extra = [
+    ...(dir ? ['    defaults:', '      run:', `        working-directory: ${dir}`] : []),
+    ...(services.length > 0 ? ['    services:', ...services] : []),
+  ]
+  return ci
+    .replaceAll('{{dir}}', dir ? `${dir}/` : '')
+    .replace(/^    runs-on: .*$/m, (line) => [line, ...extra].join('\n'))
+}
+
+function preCommitLines(profile, dir) {
+  if (!dir) return profile.preCommit
+  return ['(', `  cd ${dir} || exit 1`, ...profile.preCommit.map((line) => `  ${line}`), ') || exit 1']
+}
+
+export function readProfile(root, name, options = {}) {
   const folder = path.join(root, PROFILES_FOLDER, name)
   const file = path.join(folder, 'profile.json')
   if (!existsSync(file)) {
     throw new Error(`Profile "${name}" does not exist. Available: ${listProfiles(root).join(', ')}`)
   }
   const profile = JSON.parse(readFileSync(file, 'utf8'))
-  const ci = path.join(folder, 'ci.yml')
-  return { ...profile, name, ci: existsSync(ci) ? readFileSync(ci, 'utf8') : '' }
+  const variant = chooseVariant(root, { ...profile, name }, options)
+  const variantCi = path.join(folder, `ci.${variant}.yml`)
+  const ci = existsSync(variantCi) ? variantCi : path.join(folder, 'ci.yml')
+  return { ...profile, name, variant, ci: existsSync(ci) ? readFileSync(ci, 'utf8') : '' }
 }
 
 export function listProfiles(root) {
@@ -115,10 +194,13 @@ export function profileExamples(profile) {
   return examples
 }
 
-export function dependabotEntry(ecosystem) {
+// Minor and patch come in one PR, and each major version in its own. The packages in groups only
+// work together, so they share a PR in any version; they come first because the first group that
+// matches a package keeps it
+export function dependabotEntry(ecosystem, dir = '', groups = {}) {
   return [
     `  - package-ecosystem: ${ecosystem}`,
-    '    directory: /',
+    `    directory: /${dir}`,
     '    target-branch: develop',
     '    schedule:',
     '      interval: weekly',
@@ -130,6 +212,10 @@ export function dependabotEntry(ecosystem) {
     '      - chore',
     '      - dependencies',
     '    groups:',
+    ...Object.entries(groups).flatMap(([name, patterns]) => [
+      `      ${name}:`,
+      `        patterns: [${patterns.map((pattern) => `'${pattern}'`).join(', ')}]`,
+    ]),
     '      minor-and-patch:',
     '        update-types: [minor, patch]',
   ].join('\n')
@@ -182,8 +268,11 @@ function appendCodexFiles(text, profile) {
   return appendBlock(text, profile.name, lines.join('\n'))
 }
 
-export function applyProfile(root, name) {
-  const profile = readProfile(root, name)
+export function applyProfile(root, name, { dir = '', variant, services = [] } = {}) {
+  // Everything that can be refused comes before the first file changes
+  if (dir && !existsSync(path.join(root, dir))) throw new Error(`The folder ${dir} does not exist`)
+  const profile = readProfile(root, name, { dir, variant })
+  const job = ciJob(profile.ci, { dir, services: services.map((service) => readService(root, service)) })
   const report = [
     editJson(root, '.claude/settings.json', (settings) => {
       mergeLists((settings.permissions ??= {}), claudeRules(profile))
@@ -211,16 +300,16 @@ export function applyProfile(root, name) {
       profile.gitignore?.length ? appendBlock(text, name, profile.gitignore.join('\n')) : null,
     ),
     editText(root, '.githooks/pre-commit', (text) =>
-      profile.preCommit?.length ? appendBlock(text, name, profile.preCommit.join('\n')) : null,
+      profile.preCommit?.length ? appendBlock(text, name, preCommitLines(profile, dir).join('\n')) : null,
     ),
     editText(root, '.github/dependabot.yml', (text) =>
       profile.dependabot?.length
-        ? appendBlock(text, name, profile.dependabot.map(dependabotEntry).join('\n'))
+        ? appendBlock(text, name, profile.dependabot.map((ecosystem) => dependabotEntry(ecosystem, dir, profile.dependabotGroups?.[ecosystem])).join('\n'))
         : null,
     ),
     // The job goes at the end of ci.yml, where the job list is
     editText(root, '.github/workflows/ci.yml', (text) =>
-      profile.ci ? appendBlock(text, name, profile.ci) : null,
+      job ? appendBlock(text, name, job) : null,
     ),
   ]
   return { profile, report }
@@ -228,19 +317,23 @@ export function applyProfile(root, name) {
 
 function main() {
   const root = process.cwd()
-  const [name] = process.argv.slice(2)
-  if (!name || name === '--list') {
+  const args = process.argv.slice(2)
+  const listing = args[0] === '--list'
+  const { name, ...options } = listing ? {} : readArguments(args)
+  if (!name) {
     const profiles = listProfiles(root)
     process.stdout.write(
-      'Usage: node scripts/apply-profile.mjs <profile>\n\nProfiles:\n' +
+      'Usage: node scripts/apply-profile.mjs <profile> [--dir <app folder>] [--variant <name>] ' +
+        '[--service <name>]\n\nProfiles:\n' +
         profiles.map((p) => `  ${p}: ${readProfile(root, p).description ?? ''}`).join('\n') +
         '\n',
     )
-    process.exit(name ? 0 : 2)
+    process.exit(listing ? 0 : 2)
   }
 
-  const { profile, report } = applyProfile(root, name)
-  process.stdout.write(`Profile ${profile.name}:\n${report.map((line) => `  ${line}`).join('\n')}\n`)
+  const { profile, report } = applyProfile(root, name, options)
+  const variant = profile.variant ? ` (${profile.variant})` : ''
+  process.stdout.write(`Profile ${profile.name}${variant}:\n${report.map((line) => `  ${line}`).join('\n')}\n`)
 
   const examples = JSON.parse(readFileSync(path.join(root, '.agents/permissions.json'), 'utf8'))
   const mismatches = checkPermissions(readSettings(root), examples)
@@ -257,4 +350,11 @@ function main() {
   )
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    main()
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`)
+    process.exit(1)
+  }
+}
