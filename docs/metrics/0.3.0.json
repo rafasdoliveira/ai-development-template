@@ -1,0 +1,54 @@
+{
+  "version": "0.3.0",
+  "template": "0.3.0",
+  "repository": "rafasdoliveira/ai-development-template",
+  "since": "2026-12-21T14:47:22.214Z",
+  "until": "2026-12-21T15:04:03.257Z",
+  "results": [
+    {
+      "id": "criteriaTicked",
+      "value": 100,
+      "sample": 10
+    },
+    {
+      "id": "featReviewed",
+      "value": 0,
+      "sample": 1
+    },
+    {
+      "id": "mergedFailing",
+      "value": 0,
+      "sample": 2
+    },
+    {
+      "id": "mergedFailingExternal",
+      "value": 0,
+      "sample": 2
+    },
+    {
+      "id": "firstRunGreen",
+      "value": 100,
+      "sample": 2
+    },
+    {
+      "id": "withTest",
+      "value": 100,
+      "sample": 1
+    },
+    {
+      "id": "fixPerFeat",
+      "value": 0,
+      "sample": 1
+    },
+    {
+      "id": "linesPerPr",
+      "value": 670,
+      "sample": 1
+    },
+    {
+      "id": "templateDefects",
+      "value": 0,
+      "sample": 2
+    }
+  ]
+}
