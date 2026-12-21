@@ -56,6 +56,16 @@ prefix_rule(
     not_match = ["cat .env.example", "cat README.md"],
 )
 
+# The rules are by prefix and the PR number comes before the flag: --comment cannot be told from
+# --approve, so the whole command is blocked and the script only comments
+prefix_rule(
+    pattern = ["gh", "pr", "review"],
+    decision = "forbidden",
+    justification = "Approving and requesting changes belong to people. To record a review: node scripts/record-review.mjs.",
+    match = ["gh pr review 3 --approve"],
+    not_match = ["gh pr view 1"],
+)
+
 # =====================================================================
 # PROMPT (ask)
 # =====================================================================
@@ -180,10 +190,10 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", "scripts/board.mjs"],
+    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs"]],
     decision = "prompt",
-    justification = "Supervised mode: moving a card changes the board, confirm with the user.",
-    match = ["node scripts/board.mjs move 12 in-progress"],
+    justification = "Supervised mode: moves a card or comments on the PR, confirm with the user.",
+    match = ["node scripts/board.mjs move 12 in-progress", "node scripts/record-review.mjs 3 review.md"],
 )
 
 prefix_rule(

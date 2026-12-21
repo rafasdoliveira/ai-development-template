@@ -68,10 +68,10 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", "scripts/board.mjs"],
+    pattern = ["node", ["scripts/board.mjs", "scripts/record-review.mjs"]],
     decision = "prompt",
-    justification = "Supervised mode: moving a card changes the board, confirm with the user.",
-    match = ["node scripts/board.mjs move 12 in-progress"],
+    justification = "Supervised mode: moves a card or comments on the PR, confirm with the user.",
+    match = ["node scripts/board.mjs move 12 in-progress", "node scripts/record-review.mjs 3 review.md"],
 )
 `
 
@@ -131,9 +131,9 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["node", ["scripts/board.mjs", "scripts/user-stories.mjs"]],
+    pattern = ["node", ["scripts/board.mjs", "scripts/user-stories.mjs", "scripts/record-review.mjs"]],
     decision = "allow",
-    justification = "Autonomous mode: the agent moves the cards and numbers the user stories.",
+    justification = "Autonomous mode: the agent moves the cards, numbers the user stories and records its review.",
     match = ["node scripts/board.mjs move 12 in-progress", "node scripts/user-stories.mjs next"],
 )
 
@@ -164,7 +164,7 @@ denyMessage = "Supervised mode: the agent does not push. Give the user the comma
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/board\.mjs)\b'
+commandRegex = '^(git\s+commit|gh\s+(issue\s+(create|develop|comment|edit)|pr\s+(create|edit|comment|ready)|project\s+(item-add|item-edit))|node\s+scripts/(board|record-review)\.mjs)\b'
 decision = "ask_user"
 priority = 500
 `
@@ -180,7 +180,7 @@ denyMessage = "Force push, deleting a remote branch and pushing straight to main
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = '^(git\s+(add|commit|push|fetch|pull|switch)|gh\s+issue\s+(create|develop|comment|edit)|gh\s+pr\s+(create|edit|comment|ready)|gh\s+project\s+(view|field-list|item-list|item-add|item-edit)|node\s+scripts/(board|user-stories)\.mjs|gh\s+api\s+user)\b'
+commandRegex = '^(git\s+(add|commit|push|fetch|pull|switch)|gh\s+issue\s+(create|develop|comment|edit)|gh\s+pr\s+(create|edit|comment|ready)|gh\s+project\s+(view|field-list|item-list|item-add|item-edit)|node\s+scripts/(board|user-stories|record-review)\.mjs|gh\s+api\s+user)\b'
 decision = "allow"
 priority = 100
 `
@@ -211,6 +211,7 @@ export const MODES = {
         'gh project item-add *',
         'gh project item-edit *',
         'node scripts/board.mjs *',
+        'node scripts/record-review.mjs *',
         ...MODE_CHANGE,
       ],
       allow: [],
@@ -229,6 +230,7 @@ export const MODES = {
         'gh pr ready 3',
         'gh project item-edit --id x --project-id y',
         'node scripts/board.mjs move 12 in-progress',
+        'node scripts/record-review.mjs 3 review.md',
         'node scripts/autonomy.mjs autonomous',
         'node scripts/setup.mjs --autonomy autonomous',
       ],
@@ -281,6 +283,7 @@ export const MODES = {
         'gh project item-add *',
         'gh project item-edit *',
         'node scripts/board.mjs *',
+        'node scripts/record-review.mjs *',
         'node scripts/user-stories.mjs next',
         'gh api user --jq .login',
       ],
@@ -314,6 +317,7 @@ export const MODES = {
         'gh pr ready 3',
         'gh project item-add 2 --owner x --url y',
         'node scripts/board.mjs move 12 in-progress',
+        'node scripts/record-review.mjs 3 review.md',
         'node scripts/user-stories.mjs next',
         'gh api user --jq .login',
       ],

@@ -73,13 +73,19 @@ End with a short summary containing:
 - The task's issue (`#<N>`) and branch.
 - The link to the PR opened (autonomous) or the commands for the user (supervised).
 
+### Criteria and review
+
+- **Criteria:** go through the acceptance criteria of the issue one by one. Tick (`- [x]`) only the ones a test or a manual check you made proves: read the current body (`gh issue view <N> --json body --jq .body`), change only the marks and send it back (`gh issue edit <N> --body-file <file>`). In the PR, list each criterion with its proof. One you could not prove stays unticked, with the reason in the PR and in the summary: never tick by assumption.
+- **Review:** write to a file outside the repository what the review pointed out, what was fixed and what was left, with the reason. If it found nothing, say so and what was checked. If no review was made, say that instead of recording one. With the PR open, run `node scripts/record-review.mjs <PR> <file>`.
+
 With green verification, close the task (steps 5 and 6 of the "Workflow" in `AGENTS.md`), as the autonomy mode in `.agents/autonomy.json` allows (ADR-011). In **autonomous** mode, run these steps yourself:
 
 1. Commit in the `<type>(#<N>): <description>` format, without `Co-Authored-By` or any other AI agent mark.
 2. `git push -u origin <N>-<slug>` (never to `main`, never with `--force`).
 3. `gh pr create --base develop --title "<type>(#<N>): <summary>" --body-file <file>`, following `.github/pull_request_template.md`, with `Closes #<N>`.
-4. Relevant decisions go in a comment on the issue (`gh issue comment <N> --body-file <file>`).
+4. Tick the proven criteria in the issue and record the review on the PR, as above.
+5. Relevant decisions go in a comment on the issue (`gh issue comment <N> --body-file <file>`).
 
-In **supervised** mode, stop before the commit: commit only if the user asks, and give the push and `gh pr create` commands above, already filled in, instead of running them.
+In **supervised** mode, stop before the commit: commit only if the user asks, and give the push, `gh pr create` and `node scripts/record-review.mjs` commands, already filled in, instead of running them. Ticking the criteria asks for confirmation.
 
 With failing verification, do not open the PR: report what failed. The merge is the owner's.

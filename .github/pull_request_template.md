@@ -7,6 +7,13 @@ Closes #<N>
 
 -
 
+## Acceptance criteria
+
+<!-- Each criterion of the issue and what proves it: the test, or the manual check and its result.
+One without proof stays unticked in the issue and is listed here as pending. -->
+
+-
+
 ## Decisions
 
 <!-- Choices that are not obvious from the code, or "None". The ADR created, if any. -->
